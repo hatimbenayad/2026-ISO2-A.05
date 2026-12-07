@@ -45,11 +45,12 @@ $$\text{Tokens}_{\text{total}} = (\text{Prompts} \times 400) + (\text{Active Con
 | 01/12/2026 | Beyza Nur Balota | Delivery 2 - P2 | #90 (P2 Theory PDF, TW.02.01) | Claude (Opus 5.5) | 20 | 8 | 872 | 39,400 | 1.5 h | Accepted |
 | 07/12/2026 | Mina Özdoğan | It3 - Construction II | #149 (Admin services CU27–CU29) | GitHub Copilot (GPT-6 Luna) | 5 | 12 | 1989 | 66,125 | 1.0 h | Accepted |
 | 07/12/2026 | Mina Özdoğan | It3 - Construction II | #161 (Admin black-box EP/BVA suite) | GitHub Copilot (GPT-6 Luna) | 2 | 6 | 781 | 27,525 | 0.5 h | Accepted |
+| 07/12/2026 | Mina Özdoğan | It3 - Construction II | #160 (Sysadmin Swing console) | GitHub Copilot (GPT-6 Luna) | 1 | 6 | 651 | 23,875 | 0.5 h | Accepted |
 
 ---
 
 ## 4. Empirical Reconciliation with RADIT Effort Model
-- **Cumulative Estimated Tokens:** $\approx 367,950\text{ tokens}$.
-- **Cumulative Human-in-the-Loop Review Time:** $28.0\text{ hours}$.
+- **Cumulative Estimated Tokens:** $\approx 391,825\text{ tokens}$.
+- **Cumulative Human-in-the-Loop Review Time:** $28.5\text{ hours}$.
 - **Average Review Latency Ratio:** Human engineers spent $\approx 38\%$ of total task time validating, adapting, and testing AI proposals, falling squarely within the $35\%–45\%$ review latency budgeted in Decision **D-014**.
 - **Conclusion:** Generative AI measurably accelerated boilerplate authoring while human engineers retained full intellectual and architectural control over all merged codebase assets.
