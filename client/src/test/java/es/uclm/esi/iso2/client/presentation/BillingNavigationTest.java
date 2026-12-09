@@ -48,13 +48,13 @@ class BillingNavigationTest {
     }
 
     @Test
-    void administrativeStaffStartsOnAdmissionsWithBillingButtonEnabled() {
+    void administrativeStaffStartsOnBillingCardWithButtonEnabled() {
         ClientSessionContext.getInstance().setSession(new AuthSessionDto(
                 "tok-adm", "adm.user", List.of(Role.ADMINISTRATIVE_STAFF), LocalDateTime.now().plusHours(1)));
         MultiRoleNavigationContainer container =
                 new MultiRoleNavigationContainer(orderController, notificationController);
 
-        assertEquals(MultiRoleNavigationContainer.CARD_ADMISSIONS, container.getActiveCardKey());
+        assertEquals(MultiRoleNavigationContainer.CARD_BILLING, container.getActiveCardKey());
         assertTrue(container.getBillingNavButton().isEnabled());
     }
 

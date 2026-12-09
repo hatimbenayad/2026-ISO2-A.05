@@ -204,8 +204,8 @@ class AuditDashboardPanelTest {
         MultiRoleNavigationContainer container = new MultiRoleNavigationContainer(
                 new ClientOrderController(new NoOpOrderService()),
                 new ClientNotificationController(new NoOpNotificationService()),
-                new ClientAdmissionsController(new NoOpAdmissionsService()),
                 new ClientBillingController(new NoOpBillingService()),
+                new ClientAdmissionsController(new NoOpAdmissionsService()),
                 new ClientAuditController(service));
         boolean adminEnabled = container.getAuditNavButton().isEnabled();
         String adminCard = container.getActiveCardKey();
