@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.client.presentation;
 
 import es.uclm.esi.iso2.client.controller.ClientAdmissionsController;
+import es.uclm.esi.iso2.client.controller.ClientAuditController;
 import es.uclm.esi.iso2.client.controller.ClientBillingController;
 import es.uclm.esi.iso2.client.controller.ClientNotificationController;
 import es.uclm.esi.iso2.client.controller.ClientOrderController;
@@ -17,19 +18,24 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-/** Multi-role desktop navigation container for Physician, Billing, Admissions, Clinical History, and PDF Viewer workspaces. */
+/**
+ * Multi-role desktop navigation container for Physician, Billing, Admissions, Clinical History, PDF Viewer and System
+ * Administrator audit dashboard workspaces.
+ */
 public class MultiRoleNavigationContainer extends JPanel {
     public static final String CARD_PHYSICIAN = "PHYSICIAN";
     public static final String CARD_BILLING = "BILLING";
     public static final String CARD_ADMISSIONS = "ADMISSIONS";
     public static final String CARD_HISTORY = "PATIENT_HISTORY";
     public static final String CARD_PDF = "PDF_VIEWER";
+    public static final String CARD_AUDIT = "AUDIT_DASHBOARD";
 
     private final PhysicianWorkspacePanel physicianWorkspace;
     private final BillingWorkspacePanel billingWorkspace;
     private final AdmissionsWorkspacePanel admissionsWorkspace;
     private final ClinicalHistoryPanel clinicalHistoryPanel;
     private final PdfExportViewerPanel pdfExportViewerPanel;
+    private final AuditDashboardPanel auditDashboardPanel;
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel contentDeck = new JPanel(cardLayout);
     private final JLabel sessionHeaderLabel = new JLabel("Session: Guest");
@@ -39,6 +45,7 @@ public class MultiRoleNavigationContainer extends JPanel {
     private final JButton admissionsNavButton = new JButton("Admissions Workspace");
     private final JButton historyNavButton = new JButton("Clinical History & Alerts");
     private final JButton pdfNavButton = new JButton("PDF Export Viewer");
+    private final JButton auditNavButton = new JButton("Audit Log & Adapters");
     private String activeCardKey = CARD_HISTORY;
 
     public MultiRoleNavigationContainer(
@@ -67,16 +74,28 @@ public class MultiRoleNavigationContainer extends JPanel {
             ClientNotificationController notificationController,
             ClientBillingController billingController,
             ClientAdmissionsController admissionsController) {
+        this(orderController, notificationController, billingController, admissionsController,
+                new ClientAuditController(new NoOpAdminService()));
+    }
+
+    public MultiRoleNavigationContainer(
+            ClientOrderController orderController,
+            ClientNotificationController notificationController,
+            ClientBillingController billingController,
+            ClientAdmissionsController admissionsController,
+            ClientAuditController auditController) {
         super(new BorderLayout(8, 8));
         Objects.requireNonNull(orderController, "orderController must not be null");
         Objects.requireNonNull(notificationController, "notificationController must not be null");
         Objects.requireNonNull(billingController, "billingController must not be null");
         Objects.requireNonNull(admissionsController, "admissionsController must not be null");
+        Objects.requireNonNull(auditController, "auditController must not be null");
         this.physicianWorkspace = new PhysicianWorkspacePanel(orderController);
         this.billingWorkspace = new BillingWorkspacePanel(billingController);
         this.admissionsWorkspace = new AdmissionsWorkspacePanel(admissionsController);
         this.clinicalHistoryPanel = new ClinicalHistoryPanel(notificationController);
         this.pdfExportViewerPanel = new PdfExportViewerPanel(notificationController);
+        this.auditDashboardPanel = new AuditDashboardPanel(auditController);
         buildUi();
     }
 
@@ -88,13 +107,14 @@ public class MultiRoleNavigationContainer extends JPanel {
         headerPanel.add(sessionHeaderLabel, BorderLayout.WEST);
         add(headerPanel, BorderLayout.NORTH);
 
-        JPanel navButtons = new JPanel(new GridLayout(5, 1, 6, 6));
+        JPanel navButtons = new JPanel(new GridLayout(6, 1, 6, 6));
         navButtons.setBorder(BorderFactory.createTitledBorder("Navigation"));
         navButtons.add(physicianNavButton);
         navButtons.add(billingNavButton);
         navButtons.add(admissionsNavButton);
         navButtons.add(historyNavButton);
         navButtons.add(pdfNavButton);
+        navButtons.add(auditNavButton);
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.add(navButtons, BorderLayout.NORTH);
         add(sidebar, BorderLayout.WEST);
@@ -104,6 +124,7 @@ public class MultiRoleNavigationContainer extends JPanel {
         contentDeck.add(admissionsWorkspace, CARD_ADMISSIONS);
         contentDeck.add(clinicalHistoryPanel, CARD_HISTORY);
         contentDeck.add(pdfExportViewerPanel, CARD_PDF);
+        contentDeck.add(auditDashboardPanel, CARD_AUDIT);
         add(contentDeck, BorderLayout.CENTER);
         add(statusLabel, BorderLayout.SOUTH);
 
@@ -117,6 +138,7 @@ public class MultiRoleNavigationContainer extends JPanel {
         admissionsNavButton.addActionListener(e -> navigateTo(CARD_ADMISSIONS));
         historyNavButton.addActionListener(e -> navigateTo(CARD_HISTORY));
         pdfNavButton.addActionListener(e -> navigateTo(CARD_PDF));
+        auditNavButton.addActionListener(e -> navigateTo(CARD_AUDIT));
 
         refreshForCurrentSession();
     }
@@ -129,19 +151,24 @@ public class MultiRoleNavigationContainer extends JPanel {
             physicianNavButton.setEnabled(false);
             billingNavButton.setEnabled(false);
             admissionsNavButton.setEnabled(false);
+            auditNavButton.setEnabled(false);
             navigateTo(CARD_HISTORY);
             return;
         }
         sessionHeaderLabel.setText("User: " + session.username() + " | Roles: " + context.getRoles());
         boolean physician = context.isPhysician();
         boolean administrativeStaff = context.hasRole(Role.ADMINISTRATIVE_STAFF);
+        boolean administrator = context.hasRole(Role.SYSTEM_ADMINISTRATOR);
         physicianNavButton.setEnabled(physician);
         billingNavButton.setEnabled(administrativeStaff);
         admissionsNavButton.setEnabled(administrativeStaff);
+        auditNavButton.setEnabled(administrator);
         if (physician) {
             navigateTo(CARD_PHYSICIAN);
         } else if (administrativeStaff) {
             navigateTo(CARD_BILLING);
+        } else if (administrator) {
+            navigateTo(CARD_AUDIT);
         } else {
             navigateTo(CARD_HISTORY);
         }
@@ -159,6 +186,10 @@ public class MultiRoleNavigationContainer extends JPanel {
             showStatus("Access denied: ADMINISTRATIVE_STAFF role required");
             return;
         }
+        if (CARD_AUDIT.equals(cardKey) && !auditNavButton.isEnabled()) {
+            showStatus("Access denied: SYSTEM_ADMINISTRATOR role required");
+            return;
+        }
         cardLayout.show(contentDeck, cardKey);
         activeCardKey = cardKey;
         showStatus("Active view: " + cardKey);
@@ -170,7 +201,7 @@ public class MultiRoleNavigationContainer extends JPanel {
     }
 
     public List<String> getAvailableCards() {
-        return List.of(CARD_PHYSICIAN, CARD_BILLING, CARD_ADMISSIONS, CARD_HISTORY, CARD_PDF);
+        return List.of(CARD_PHYSICIAN, CARD_BILLING, CARD_ADMISSIONS, CARD_HISTORY, CARD_PDF, CARD_AUDIT);
     }
 
     public String getActiveCardKey() {
@@ -197,6 +228,10 @@ public class MultiRoleNavigationContainer extends JPanel {
         return pdfExportViewerPanel;
     }
 
+    public AuditDashboardPanel getAuditDashboardPanel() {
+        return auditDashboardPanel;
+    }
+
     public JLabel getSessionHeaderLabel() {
         return sessionHeaderLabel;
     }
@@ -215,6 +250,10 @@ public class MultiRoleNavigationContainer extends JPanel {
 
     public JButton getAdmissionsNavButton() {
         return admissionsNavButton;
+    }
+
+    public JButton getAuditNavButton() {
+        return auditNavButton;
     }
 
     public JButton getHistoryNavButton() {
