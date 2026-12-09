@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import es.uclm.esi.iso2.client.controller.ClientAdmissionsController;
+import es.uclm.esi.iso2.client.controller.ClientBillingController;
 import es.uclm.esi.iso2.client.controller.ClientNotificationController;
 import es.uclm.esi.iso2.client.controller.ClientOrderController;
 import es.uclm.esi.iso2.client.controller.ClientSessionContext;
@@ -43,7 +44,10 @@ class AdmissionsWorkspacePanelTest {
     @Test
     void multiRoleNavigationActivatesAdmissionsWorkspaceForAdministrativeStaff() {
         MultiRoleNavigationContainer container = new MultiRoleNavigationContainer(
-                orderController, notificationController, admissionsController);
+                orderController,
+                notificationController,
+                new ClientBillingController(new NoOpBillingService()),
+                admissionsController);
         assertFalse(container.getAdmissionsNavButton().isEnabled());
         container.navigateTo(MultiRoleNavigationContainer.CARD_ADMISSIONS);
         assertTrue(container.getStatusLabel().getText().contains("ADMINISTRATIVE_STAFF role required"));
@@ -52,8 +56,9 @@ class AdmissionsWorkspacePanelTest {
                 "tok-adm", "adm.user", List.of(Role.ADMINISTRATIVE_STAFF), LocalDateTime.now().plusHours(1)));
         container.refreshForCurrentSession();
 
-        assertEquals(MultiRoleNavigationContainer.CARD_ADMISSIONS, container.getActiveCardKey());
         assertTrue(container.getAdmissionsNavButton().isEnabled());
+        container.getAdmissionsNavButton().doClick();
+        assertEquals(MultiRoleNavigationContainer.CARD_ADMISSIONS, container.getActiveCardKey());
         assertNotNull(container.getAdmissionsWorkspace());
     }
 
