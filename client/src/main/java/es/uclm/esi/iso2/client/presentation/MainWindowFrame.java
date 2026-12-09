@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.client.presentation;
 
 import es.uclm.esi.iso2.client.controller.ClientAdmissionsController;
+import es.uclm.esi.iso2.client.controller.ClientBillingController;
 import es.uclm.esi.iso2.client.controller.ClientNotificationController;
 import es.uclm.esi.iso2.client.controller.ClientOrderController;
 import es.uclm.esi.iso2.client.controller.ClientSessionContext;
@@ -25,9 +26,18 @@ public class MainWindowFrame extends JFrame {
             ClientOrderController orderController,
             ClientNotificationController notificationController,
             ClientAdmissionsController admissionsController) {
+        this(orderController, notificationController, admissionsController,
+                new ClientBillingController(new NoOpBillingService()));
+    }
+
+    public MainWindowFrame(
+            ClientOrderController orderController,
+            ClientNotificationController notificationController,
+            ClientAdmissionsController admissionsController,
+            ClientBillingController billingController) {
         super("SESCAM Radiodiagnostics");
-        this.navigationContainer = new MultiRoleNavigationContainer(
-                orderController, notificationController, admissionsController);
+        this.navigationContainer = new MultiRoleNavigationContainer(orderController, notificationController,
+                admissionsController, billingController);
         buildUi();
     }
 
