@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.client.presentation;
 
 import es.uclm.esi.iso2.client.controller.ClientAdmissionsController;
+import es.uclm.esi.iso2.client.controller.ClientAuditController;
 import es.uclm.esi.iso2.client.controller.ClientBillingController;
 import es.uclm.esi.iso2.client.controller.ClientNotificationController;
 import es.uclm.esi.iso2.client.controller.ClientOrderController;
@@ -25,33 +26,28 @@ public class MainWindowFrame extends JFrame {
     public MainWindowFrame(
             ClientOrderController orderController,
             ClientNotificationController notificationController,
-            ClientBillingController billingController,
             ClientAdmissionsController admissionsController) {
-        super("SESCAM Radiodiagnostics");
-        this.navigationContainer = new MultiRoleNavigationContainer(
-                orderController, notificationController, billingController, admissionsController);
-        buildUi();
+        this(orderController, notificationController, admissionsController,
+                new ClientBillingController(new NoOpBillingService()),
+                new ClientAuditController(new NoOpAdminService()));
     }
 
     public MainWindowFrame(
             ClientOrderController orderController,
             ClientNotificationController notificationController,
-            ClientBillingController billingController) {
-        this(
-                orderController,
-                notificationController,
-                billingController,
-                new ClientAdmissionsController(new NoOpAdmissionsService()));
+            ClientAdmissionsController admissionsController,
+            ClientBillingController billingController,
+            ClientAuditController auditController) {
+        super("SESCAM Radiodiagnostics");
+        this.navigationContainer = new MultiRoleNavigationContainer(orderController, notificationController,
+                admissionsController, billingController, auditController);
+        buildUi();
     }
 
     public MainWindowFrame(
             ClientOrderController orderController,
             ClientNotificationController notificationController) {
-        this(
-                orderController,
-                notificationController,
-                new ClientBillingController(new NoOpBillingService()),
-                new ClientAdmissionsController(new NoOpAdmissionsService()));
+        this(orderController, notificationController, new ClientAdmissionsController(new NoOpAdmissionsService()));
     }
 
     public MainWindowFrame(ClientOrderController controller) {
