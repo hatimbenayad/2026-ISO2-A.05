@@ -12,6 +12,7 @@ import es.uclm.esi.iso2.common.orders.domain.OrderStatus;
 import es.uclm.esi.iso2.common.orders.domain.Priority;
 import es.uclm.esi.iso2.common.orders.dto.ExaminationOrderDto;
 import es.uclm.esi.iso2.common.orders.dto.ExaminationOrderRequest;
+import java.awt.GraphicsEnvironment;
 import java.util.List;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -99,7 +100,13 @@ class ClientSwingViewTest {
         assertEquals(" ", view.getFeedbackLabel().getText());
         view.showError(null);
         assertNotNull(view.getModalitySelector());
-        assertNull(MainWindowFrame.createIfSupported(controller));
+        MainWindowFrame frame = MainWindowFrame.createIfSupported(controller);
+        if (GraphicsEnvironment.isHeadless()) {
+            assertNull(frame);
+        } else {
+            assertNotNull(frame);
+            frame.dispose();
+        }
     }
 
     private static final class StubOrderService implements IExaminationOrderService {

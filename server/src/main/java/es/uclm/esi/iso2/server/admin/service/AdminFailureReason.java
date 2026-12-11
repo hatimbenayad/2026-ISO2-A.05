@@ -1,0 +1,14 @@
+package es.uclm.esi.iso2.server.admin.service;
+
+public enum AdminFailureReason {
+    MISSING_DATA,
+    INVALID_EMAIL,
+    DUPLICATED_USERNAME,
+    UNKNOWN_USER,
+    INACTIVE_USER,
+    INVALID_MODALITY_DATA,
+    MAINTENANCE_CONFLICT,
+    INVALID_EXAM_DATA,
+    UNKNOWN_MODALITY,
+    MISSING_SAFETY_QUESTIONS
+}

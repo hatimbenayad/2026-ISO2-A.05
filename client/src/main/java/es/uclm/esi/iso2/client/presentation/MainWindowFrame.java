@@ -1,5 +1,8 @@
 package es.uclm.esi.iso2.client.presentation;
 
+import es.uclm.esi.iso2.client.controller.ClientAdmissionsController;
+import es.uclm.esi.iso2.client.controller.ClientBillingController;
+import es.uclm.esi.iso2.client.controller.ClientNotificationController;
 import es.uclm.esi.iso2.client.controller.ClientOrderController;
 import es.uclm.esi.iso2.client.controller.ClientSessionContext;
 import es.uclm.esi.iso2.common.access.dto.AuthSessionDto;
@@ -13,16 +16,46 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
 
-/** Main desktop container for the physician workspace. */
+/** Main desktop container hosting the multi-role navigation workspace. */
 public class MainWindowFrame extends JFrame {
-    private final PhysicianWorkspacePanel workspace;
+    private final MultiRoleNavigationContainer navigationContainer;
     private final JLabel statusBar = new JLabel(" ");
     private final JMenuItem signOutItem = new JMenuItem("Clear session");
 
-    public MainWindowFrame(ClientOrderController controller) {
+    public MainWindowFrame(
+            ClientOrderController orderController,
+            ClientNotificationController notificationController,
+            ClientBillingController billingController,
+            ClientAdmissionsController admissionsController) {
         super("SESCAM Radiodiagnostics");
-        this.workspace = new PhysicianWorkspacePanel(controller);
+        this.navigationContainer = new MultiRoleNavigationContainer(
+                orderController, notificationController, billingController, admissionsController);
         buildUi();
+    }
+
+    public MainWindowFrame(
+            ClientOrderController orderController,
+            ClientNotificationController notificationController,
+            ClientBillingController billingController) {
+        this(
+                orderController,
+                notificationController,
+                billingController,
+                new ClientAdmissionsController(new NoOpAdmissionsService()));
+    }
+
+    public MainWindowFrame(
+            ClientOrderController orderController,
+            ClientNotificationController notificationController) {
+        this(
+                orderController,
+                notificationController,
+                new ClientBillingController(new NoOpBillingService()),
+                new ClientAdmissionsController(new NoOpAdmissionsService()));
+    }
+
+    public MainWindowFrame(ClientOrderController controller) {
+        this(controller, new ClientNotificationController(new NoOpNotificationService()));
     }
 
     public MainWindowFrame() {
@@ -40,13 +73,14 @@ public class MainWindowFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
         setJMenuBar(createMenuBar());
-        add(workspace, BorderLayout.CENTER);
+        add(navigationContainer, BorderLayout.CENTER);
         statusBar.setHorizontalAlignment(SwingConstants.LEFT);
         add(statusBar, BorderLayout.SOUTH);
         setSize(960, 640);
         setLocationRelativeTo(null);
         signOutItem.addActionListener(event -> {
             ClientSessionContext.getInstance().clearSession();
+            navigationContainer.refreshForCurrentSession();
             showStatus("Session cleared");
         });
         updateSessionStatus();
@@ -66,7 +100,7 @@ public class MainWindowFrame extends JFrame {
         JMenuItem aboutItem = new JMenuItem("About");
         aboutItem.addActionListener(event ->
                 JOptionPane.showMessageDialog(this,
-                        "SESCAM Radiodiagnostics - Physician Workspace",
+                        "SESCAM Radiodiagnostics - Multi-Role Desktop Client",
                         "About",
                         JOptionPane.INFORMATION_MESSAGE));
         helpMenu.add(aboutItem);
@@ -77,8 +111,12 @@ public class MainWindowFrame extends JFrame {
         return menuBar;
     }
 
+    public MultiRoleNavigationContainer getNavigationContainer() {
+        return navigationContainer;
+    }
+
     public PhysicianWorkspacePanel getWorkspace() {
-        return workspace;
+        return navigationContainer.getPhysicianWorkspace();
     }
 
     public JLabel getStatusBar() {
@@ -87,10 +125,11 @@ public class MainWindowFrame extends JFrame {
 
     public void showStatus(String message) {
         statusBar.setText(message == null ? " " : message);
-        workspace.showStatus(message);
+        navigationContainer.showStatus(message);
     }
 
     public void updateSessionStatus() {
+        navigationContainer.refreshForCurrentSession();
         AuthSessionDto session = ClientSessionContext.getInstance().getSession();
         if (session == null) {
             showStatus("No active session");
