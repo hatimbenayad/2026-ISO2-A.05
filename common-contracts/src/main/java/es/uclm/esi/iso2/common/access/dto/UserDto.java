@@ -7,6 +7,10 @@ import java.util.List;
 /** What the client receives about a user. */
 public record UserDto(String username, String fullName, String email, List<Role> roles, boolean active) {
 
+    public UserDto {
+        roles = roles == null ? List.of() : List.copyOf(roles);
+    }
+
     public static UserDto from(User user) {
         return new UserDto(user.getUsername(), user.getFullName(), user.getEmail(), user.getRoles(),
                 user.isActive());

@@ -70,7 +70,7 @@ public class ReportPdfGenerator {
         xref.append("xref\n0 ").append(objects.size() + 1).append("\n");
         xref.append("0000000000 65535 f \n");
         for (int offset : offsets) {
-            xref.append(String.format(Locale.ROOT, "%010d 00000 n \n", offset));
+            xref.append(String.format(Locale.ROOT, "%010d 00000 n ", offset)).append('\n');
         }
         xref.append("trailer\n<< /Size ").append(objects.size() + 1).append(" /Root 1 0 R >>\n");
         xref.append("startxref\n").append(xrefOffset).append("\n%%EOF\n");
