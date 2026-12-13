@@ -29,6 +29,9 @@
     <pitest.plugin.version>1.30.2</pitest.plugin.version>
     <pitest.junit5.version>1.2.3</pitest.junit5.version>
     <shade.plugin.version>3.6.2</shade.plugin.version>
+    <javadoc.plugin.version>3.12.0</javadoc.plugin.version>
+    <jxr.plugin.version>3.6.0</jxr.plugin.version>
+    <taglist.plugin.version>3.3.1</taglist.plugin.version>
   </properties>
 
   <url>https://github.com/hatimbenayad/2026-ISO2-A.05</url>
@@ -163,12 +166,64 @@
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jxr-plugin</artifactId>
+        <version>${jxr.plugin.version}</version>
+        <reportSets>
+          <reportSet>
+            <id>module-xref</id>
+            <reports>
+              <report>jxr</report>
+              <report>test-jxr</report>
+            </reports>
+          </reportSet>
+          <reportSet>
+            <id>aggregate-xref</id>
+            <inherited>false</inherited>
+            <reports>
+              <report>aggregate</report>
+              <report>test-aggregate</report>
+            </reports>
+          </reportSet>
+        </reportSets>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <version>${javadoc.plugin.version}</version>
+        <configuration>
+          <release>${maven.compiler.release}</release>
+          <doclint>none</doclint>
+          <failOnError>false</failOnError>
+        </configuration>
+        <reportSets>
+          <reportSet>
+            <id>module-javadoc</id>
+            <reports>
+              <report>javadoc</report>
+            </reports>
+          </reportSet>
+          <reportSet>
+            <id>aggregate-javadoc</id>
+            <inherited>false</inherited>
+            <reports>
+              <report>aggregate</report>
+            </reports>
+          </reportSet>
+        </reportSets>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>taglist-maven-plugin</artifactId>
+        <version>${taglist.plugin.version}</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-checkstyle-plugin</artifactId>
         <version>${checkstyle.plugin.version}</version>
         <configuration>
           <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle/checkstyle.xml</configLocation>
           <includeTestSourceDirectory>false</includeTestSourceDirectory>
-          <linkXRef>false</linkXRef>
+          <linkXRef>true</linkXRef>
         </configuration>
         <reportSets>
           <reportSet>
