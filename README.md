@@ -19,22 +19,27 @@ The system implements **32 Functional Requirements (`RF01–RF32`) / Use Cases (
 
 ---
 
-## 2. Three-Module Maven Architecture
+## 2. Four-Module Maven Architecture
 
-Following Architectural Decision `D-017`, the codebase is structured as a multi-module Maven reactor (`es.uclm.esi.iso2:radiodiagnostics`, Java 21):
+Following Architectural Decisions `D-017` and `D-030`, the codebase is structured as a multi-module Maven reactor (`es.uclm.esi.iso2:radiodiagnostics`, Java 21):
 
 ```text
 2026-ISO2-A.05/
 ├── pom.xml                      # Parent POM (Maven 3.9.16 wrapper, Java 21, JUnit 6.1.3, Surefire 3.2.5, JaCoCo 0.8.14, Site 3.21.0)
 ├── common-contracts/            # Shared domain entities, immutable DTO records, Role/RBAC contracts, and service interfaces
 ├── server/                      # Thread-safe in-memory repositories (ConcurrentHashMap), business services (CU01–CU32), and mock E01–E04 adapters
-├── client/                      # Java Swing desktop UI panels, controllers, ClientSessionContext, and navigation container
+├── client/                      # Java Swing desktop UI panels, controllers, ClientSessionContext, and navigation container (D-017 isolated)
+├── app/                         # Executable desktop assembly (RadiodiagnosticsDesktopApp), shaded uber-JAR, and cross-module EndToEndWorkflowTest (D-030)
+├── config/                      # Checkstyle ruleset & SpotBugs exclusions (-Pquality profile)
 ├── docs/
+│   ├── USER_MANUAL.md           # Build, runnable JAR launch, Demo Role Switcher, and per-role desktop guide
+│   ├── TESTING_PLAN.md          # Multi-layer JUnit 6, EP/BVA, JaCoCo, PITest, and Delivery 2 testing strategy
+│   ├── MAINTENANCE_PLAN.md      # ISO/IEC 25010 maintenance workflow & static analysis defect-resolution log
 │   ├── diagrams/                # UML use-case diagrams, CU01–CU32 BCE communication diagrams (.vpp/.png), It1–It3 design diagrams
 │   ├── management/              # Weekly RADIT Time_Tracking_ISO2_A05.xlsx and AI_TOKEN_LOG.md telemetry ledger
 │   └── testing/                 # Black-box Equivalence Partitioning (EP) & Boundary Value Analysis (BVA) test design matrices
 ├── AGENTS.md                    # Engineering & AI governance rules (D-014)
-└── DECISIONS.md                 # Architectural & SCM Decision Log (D-001 through D-027)
+└── DECISIONS.md                 # Architectural & SCM Decision Log (D-001 through D-030)
 ```
 
 ### Submodule Breakdown
@@ -47,6 +52,7 @@ Following Architectural Decision `D-017`, the codebase is structured as a multi-
   - **Billing & Incidents (`CU24–CU26`):** Procedure tariff calculation, insurance invoicing, waiting lists/triage, and delay incident logging.
   - **System Administration & Audit (`CU27–CU32`):** User accounts, modality/exam catalogs, maintenance windows, immutable security audit log, backup/recovery service, and hermetic E01–E04 adapters.
 - **`client` (`es.uclm.esi.iso2:client`):** Swing desktop client organized via MVC controllers (`ClientOrderController`, `ClientAdmissionsController`, `ClientBillingController`, `ClientNotificationController`, `ClientAdminController`, `ClientAuditController`) and view panels inside `MultiRoleNavigationContainer` / `MainWindowFrame`.
+- **`app` (`es.uclm.esi.iso2:app`):** Thin composition-root module (`D-030`) housing `RadiodiagnosticsDesktopApp`, `ServerAdminFacade`, `EndToEndWorkflowTest`, and `maven-shade-plugin` packaging (`radiodiagnostics-<version>.jar`).
 
 ---
 
@@ -72,22 +78,23 @@ Only **JDK 21** needs to be installed locally. The Maven Wrapper downloads and c
   ```
   *(Swing UI tests in `client` also adapt portably to desktop displays via `GraphicsEnvironment.isHeadless()`.)*
 
-### Generate Multi-Module Surefire & JaCoCo Reports (`Lab S.04.02`)
+### Generate Multi-Module Reports & Javadoc (`Lab S.04.02`)
 
 ```bash
 ./mvnw clean install site site:stage
 ```
-Open `target/staging/index.html` in a browser (do not open `target/site/index.html` directly, as relative cross-module report links are resolved during `site:stage`).
+Open `target/staging/index.html` in a browser (do not open `target/site/index.html` directly, as relative cross-module links, Javadocs `apidocs/`, and JXR `xref/` are resolved during `site:stage`).
 
-### CI/CD & Quality Gates (Verified on Release `v0.3.0`)
+### CI/CD & Quality Gates (Verified on `develop`)
 
-Every push and pull request targeting `develop` or `main` runs `mvn -B verify` via `.github/workflows/maven.yml` enforcing:
-- **JaCoCo Quality Gate:** minimum **>= 75% Line Coverage** and **>= 70% Branch Coverage** per module.
-- **Last Verified Release Baseline (`v0.3.0` — 11/12/2026):** **833 JUnit 6 tests** passing across **112 suites** (`0` failures, `0` errors, `0` skipped) in ~19.3 s:
-  - `common-contracts`: **90 tests** · **88.57%** line coverage (`403/455`) · **91.86%** branch coverage (`79/86`)
-  - `server`: **612 tests** · **98.81%** line coverage (`1,829/1,851`) · **93.81%** branch coverage (`728/776`)
-  - `client`: **131 tests** · **95.38%** line coverage (`1,630/1,709`) · **89.46%** branch coverage (`365/408`)
-  - **Combined Reactor Total:** **96.19%** line coverage (`3,862/4,015`) · **92.28%** branch coverage (`1,172/1,270`)
+Every push and pull request targeting `develop` or `main` runs `mvn -B verify` via `.github/workflows/maven.yml`, alongside the full static analysis gate `mvnw -B -Pquality clean verify` (`Checkstyle` + `SpotBugs` + `ArchUnit` + optional `-Pmutation` `PITest`):
+- **JaCoCo Quality Gate:** minimum **>= 80% Line Coverage** and **>= 75% Branch Coverage** per module (`#225`).
+- **Transition Verified Baseline (`develop`):** **842 JUnit 6 tests** passing (`0` failures, `0` errors, `0` skipped):
+  - `common-contracts`: **90 tests** · **88.74%** line (`410/462`) · **88.30%** branch (`83/94`)
+  - `server`: **614 tests** · **98.81%** line (`1,829/1,851`) · **93.81%** branch (`728/776`)
+  - `client`: **133 tests** · **94.42%** line (`1,641/1,738`) · **87.26%** branch (`363/416`)
+  - `app`: **5 tests** · **92.36%** line (`133/144`) · **83.33%** branch (`15/18`)
+  - **Combined Reactor Total:** **95.66%** line coverage (`4,013/4,195`) · **91.18%** branch coverage (`1,189/1,304`) · **0** Checkstyle violations · **0** SpotBugs bugs.
 
 ---
 
@@ -97,8 +104,8 @@ The desktop UI is hosted by `es.uclm.esi.iso2.client.presentation.MainWindowFram
 
 ### How the Client Session & Navigation Work
 
-1. **Session Context (`ClientSessionContext`):** Holds the active `AuthSessionDto` (username, granted `Role` set, bearer token, expiration timestamp). Selecting `File -> Clear session` in the `MainWindowFrame` menu bar signs out immediately and returns the workspace to Guest mode.
-2. **Offline / Standalone Prototyping:** Default constructors on `MainWindowFrame` and `MultiRoleNavigationContainer` wire in-memory no-op adapters (`NoOpOrderService`, `NoOpNotificationService`, `NoOpBillingService`, `NoOpAdmissionsService`, `NoOpAdminService`) when running client views without an active server instance; production wiring injects live `server` service implementations into the `Client*Controller` classes.
+1. **Session Context (`ClientSessionContext`):** Holds the active `AuthSessionDto` (username, granted `Role` set, bearer token, expiration timestamp). Use **`Session -> Demo Role`** in `MainWindowFrame` to switch roles live (`Patient`, `Physician`, `Admissions Staff`, `System Administrator`), or **`Session -> Clear session`** to sign out immediately and return to Guest mode.
+2. **Offline Prototyping vs. Executable Desktop App:** Default constructors on `MainWindowFrame` and `MultiRoleNavigationContainer` wire in-memory no-op adapters (`NoOp*Service`), whereas `RadiodiagnosticsDesktopApp` (in `app/`, see [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md)) wires live `server` services with pre-seeded SESCAM records (`java -jar app/target/radiodiagnostics-0.4.0-SNAPSHOT.jar`).
 3. **Role-Gated Workspace Cards (`MultiRoleNavigationContainer`):**
 
 | Sidebar Card / Panel | Card Key / View Class | Required `Role` | Supported Workflows |
@@ -121,7 +128,7 @@ When `refreshForCurrentSession()` executes after login, navigation buttons enabl
 ### Project Wiki & Management Artifacts
 
 - **Wiki Portal:** [Home](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki) · [Requirements & Use Cases](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Requirements-and-use-cases) · [Planification](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Planification) · [Minutes of Meetings](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Minutes-of-meetings) · [Test Reports](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Test-Reports) · [Team & Roles](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Team-and-roles)
-- **Repository Governance & Logs:** [`DECISIONS.md`](DECISIONS.md) (`D-001`–`D-027`) · [`AGENTS.md`](AGENTS.md) · [`Time_Tracking_ISO2_A05.xlsx`](docs/management/Time_Tracking_ISO2_A05.xlsx) · [`AI_TOKEN_LOG.md`](docs/management/AI_TOKEN_LOG.md)
+- **Repository Governance & Plans:** [`DECISIONS.md`](DECISIONS.md) (`D-001`–`D-030`) · [`AGENTS.md`](AGENTS.md) · [`USER_MANUAL.md`](docs/USER_MANUAL.md) · [`TESTING_PLAN.md`](docs/TESTING_PLAN.md) · [`MAINTENANCE_PLAN.md`](docs/MAINTENANCE_PLAN.md) · [`Time_Tracking_ISO2_A05.xlsx`](docs/management/Time_Tracking_ISO2_A05.xlsx) · [`AI_TOKEN_LOG.md`](docs/management/AI_TOKEN_LOG.md)
 - **Design & Analysis Models:** [`docs/diagrams/use-cases/`](docs/diagrams/use-cases) · [`docs/diagrams/analysis/`](docs/diagrams/analysis) (`CU01–CU32` BCE diagrams) · [`docs/diagrams/design/`](docs/diagrams/design) (`It1`, `It2`, `It3` architecture diagrams)
 - **Black-Box Test Design Specs:** [`docs/testing/`](docs/testing) (EP/BVA test tables for `It2` and `It3`)
 

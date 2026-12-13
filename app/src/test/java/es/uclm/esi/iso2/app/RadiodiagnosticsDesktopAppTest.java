@@ -37,6 +37,10 @@ class RadiodiagnosticsDesktopAppTest {
         assertFalse(bundle.orderService().listOrders(OrderStatus.REPORTED).isEmpty());
         assertFalse(bundle.orderService().listOrders(OrderStatus.ORDERED).isEmpty());
         assertFalse(bundle.notificationService().getUnreadNotifications("CIP-DEMO-001").isEmpty());
+        assertFalse(bundle.notificationService().getUnreadNotifications("PAT-0001").isEmpty());
+        assertFalse(bundle.notificationService().getPatientHistory("CIP-DEMO-001").isEmpty());
+        assertFalse(bundle.notificationService().getPatientHistory("PAT-0001").isEmpty());
+        assertTrue(bundle.notificationService().exportSignedReportPdf("REPORT-1", "CIP-DEMO-001").length > 0);
     }
 
     @Test
