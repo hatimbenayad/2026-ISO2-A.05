@@ -1,8 +1,161 @@
-# 2026-ISO2-A.05
+# SESCAM Radiodiagnostics & Medical Imaging Management System (`2026-ISO2-A.05`)
 
-## Build and test
-- Only JDK 21 has to be installed. The Maven Wrapper downloads Maven 3.9.16 the first time it runs and keeps it in
-  `~/.m2/wrapper/`, so every member builds with the same Maven version (D-011, #43).
-- Linux (bash) and macOS (zsh): `./mvnw clean compile`. Windows (PowerShell): `.\mvnw.cmd clean compile`. With
-  `verify` instead of `compile`, the tests run as well.
-- GitHub Actions (`.github/workflows/maven.yml`) builds and tests every push and pull request to `main` and `develop`.
+> **Course:** Software Engineering II (ISO2) — Escuela Superior de Informática (UCLM) · Academic Year 2026/2027  
+> **Team:** Group `2026-ISO2-A.05` · **Current Baseline:** `0.4.0-SNAPSHOT` (Release [`v0.3.0`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v0.3.0) published; `v1.0.0` Transition in progress)  
+> **Documentation Portal:** [Project GitHub Wiki](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki)
+
+---
+
+## 1. Project Overview
+
+This repository implements an end-to-end **Radiodiagnostics and Medical Imaging Management System** for the regional healthcare service (**SESCAM**), developed under the **Unified Process (UP)** across Inception (`It0`), Elaboration (`It1`), Construction I–II (`It2–It3`), and Transition (`It4`).
+
+The system implements **32 Functional Requirements (`RF01–RF32`) / Use Cases (`CU01–CU32`)** across four human roles and four external hospital integrations:
+
+| Category | Actors / Systems | Scope |
+| :--- | :--- | :--- |
+| **Human Actors (`A01–A04`)** | `PATIENT`, `PHYSICIAN`, `ADMINISTRATIVE_STAFF`, `SYSTEM_ADMINISTRATOR` | Self-service bookings, clinical orders & diagnostic reports, admissions worklists, tariff billing, user/modality administration, and security audits. Note: `PHYSICIAN.includes(PATIENT)` per `Role.java` (`D-007`, `D-018`) for own-care self-service. |
+| **External Systems (`E01–E04`)** | SESCAM Identity Provider (`E01`), SESCAM EHR (`E02`), Notification Gateway (`E03`), RIS / PACS (`E04`) | Hermetic mock adapters (`NoOp*` / server adapters) verified without external network dependencies. |
+
+---
+
+## 2. Three-Module Maven Architecture
+
+Following Architectural Decision `D-017`, the codebase is structured as a multi-module Maven reactor (`es.uclm.esi.iso2:radiodiagnostics`, Java 21):
+
+```text
+2026-ISO2-A.05/
+├── pom.xml                      # Parent POM (Maven 3.9.16 wrapper, Java 21, JUnit 6.1.3, Surefire 3.2.5, JaCoCo 0.8.14, Site 3.21.0)
+├── common-contracts/            # Shared domain entities, immutable DTO records, Role/RBAC contracts, and service interfaces
+├── server/                      # Thread-safe in-memory repositories (ConcurrentHashMap), business services (CU01–CU32), and mock E01–E04 adapters
+├── client/                      # Java Swing desktop UI panels, controllers, ClientSessionContext, and navigation container
+├── docs/
+│   ├── diagrams/                # UML use-case diagrams, CU01–CU32 BCE communication diagrams (.vpp/.png), It1–It3 design diagrams
+│   ├── management/              # Weekly RADIT Time_Tracking_ISO2_A05.xlsx and AI_TOKEN_LOG.md telemetry ledger
+│   └── testing/                 # Black-box Equivalence Partitioning (EP) & Boundary Value Analysis (BVA) test design matrices
+├── AGENTS.md                    # Engineering & AI governance rules (D-014)
+└── DECISIONS.md                 # Architectural & SCM Decision Log (D-001 through D-027)
+```
+
+### Submodule Breakdown
+
+- **`common-contracts` (`es.uclm.esi.iso2:common-contracts`):** Immutable Java 21 DTOs, domain models (`Role`, `AuthSessionDto`, appointments, orders, diagnostic reports, invoices, incidents, system catalog, audit logs), and shared service contracts (`CU01–CU32`).
+- **`server` (`es.uclm.esi.iso2:server`):** Stateful business services and thread-safe in-memory persistence covering:
+  - **Patient Self-Service & Notifications (`CU01–CU09`):** Appointment booking/rescheduling/cancellation with own-care RBAC, clinical history retrieval, alert dispatch, and diagnostic report PDF generation.
+  - **Physician Clinical Workflows (`CU10–CU18`):** Examination order prescription, updates/cancellations, radiologist schedules, procedure execution, pharmacovigilance/safety incident reporting (`CU17`), and DICOM/PACS report authoring.
+  - **Admissions & Patient Registry (`CU19–CU23`):** Patient registration (`DNI/NIE` validation), resource calendar slot allocation, admissions worklists, and rescheduling/cancellations.
+  - **Billing & Incidents (`CU24–CU26`):** Procedure tariff calculation, insurance invoicing, waiting lists/triage, and delay incident logging.
+  - **System Administration & Audit (`CU27–CU32`):** User accounts, modality/exam catalogs, maintenance windows, immutable security audit log, backup/recovery service, and hermetic E01–E04 adapters.
+- **`client` (`es.uclm.esi.iso2:client`):** Swing desktop client organized via MVC controllers (`ClientOrderController`, `ClientAdmissionsController`, `ClientBillingController`, `ClientNotificationController`, `ClientAdminController`, `ClientAuditController`) and view panels inside `MultiRoleNavigationContainer` / `MainWindowFrame`.
+
+---
+
+## 3. Build, Test & Quality Gate Instructions
+
+Only **JDK 21** needs to be installed locally. The Maven Wrapper downloads and caches **Maven 3.9.16** in `~/.m2/wrapper/` automatically (`D-011`, `#43`).
+
+### Compile & Run Full Verification
+
+- **Linux / macOS (`bash` / `zsh`):**
+  ```bash
+  ./mvnw clean compile
+  ./mvnw clean verify
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  .\mvnw.cmd clean compile
+  .\mvnw.cmd clean verify
+  ```
+- **Force headless execution explicitly (optional):**
+  ```bash
+  ./mvnw clean verify -DargLine="-Djava.awt.headless=true"
+  ```
+  *(Swing UI tests in `client` also adapt portably to desktop displays via `GraphicsEnvironment.isHeadless()`.)*
+
+### Generate Multi-Module Surefire & JaCoCo Reports (`Lab S.04.02`)
+
+```bash
+./mvnw clean install site site:stage
+```
+Open `target/staging/index.html` in a browser (do not open `target/site/index.html` directly, as relative cross-module report links are resolved during `site:stage`).
+
+### CI/CD & Quality Gates (Verified on Release `v0.3.0`)
+
+Every push and pull request targeting `develop` or `main` runs `mvn -B verify` via `.github/workflows/maven.yml` enforcing:
+- **JaCoCo Quality Gate:** minimum **>= 75% Line Coverage** and **>= 70% Branch Coverage** per module.
+- **Last Verified Release Baseline (`v0.3.0` — 11/12/2026):** **833 JUnit 6 tests** passing across **112 suites** (`0` failures, `0` errors, `0` skipped) in ~19.3 s:
+  - `common-contracts`: **90 tests** · **88.57%** line coverage (`403/455`) · **91.86%** branch coverage (`79/86`)
+  - `server`: **612 tests** · **98.81%** line coverage (`1,829/1,851`) · **93.81%** branch coverage (`728/776`)
+  - `client`: **131 tests** · **95.38%** line coverage (`1,630/1,709`) · **89.46%** branch coverage (`365/408`)
+  - **Combined Reactor Total:** **96.19%** line coverage (`3,862/4,015`) · **92.28%** branch coverage (`1,172/1,270`)
+
+---
+
+## 4. Desktop Client User Manual & Usage Notes
+
+The desktop UI is hosted by `es.uclm.esi.iso2.client.presentation.MainWindowFrame` (`"SESCAM Radiodiagnostics"`, `960x640`), which wraps `MultiRoleNavigationContainer` and enforces role-based access dynamically against `ClientSessionContext.getInstance()`.
+
+### How the Client Session & Navigation Work
+
+1. **Session Context (`ClientSessionContext`):** Holds the active `AuthSessionDto` (username, granted `Role` set, bearer token, expiration timestamp). Selecting `File -> Clear session` in the `MainWindowFrame` menu bar signs out immediately and returns the workspace to Guest mode.
+2. **Offline / Standalone Prototyping:** Default constructors on `MainWindowFrame` and `MultiRoleNavigationContainer` wire in-memory no-op adapters (`NoOpOrderService`, `NoOpNotificationService`, `NoOpBillingService`, `NoOpAdmissionsService`, `NoOpAdminService`) when running client views without an active server instance; production wiring injects live `server` service implementations into the `Client*Controller` classes.
+3. **Role-Gated Workspace Cards (`MultiRoleNavigationContainer`):**
+
+| Sidebar Card / Panel | Card Key / View Class | Required `Role` | Supported Workflows |
+| :--- | :--- | :--- | :--- |
+| **Clinical History & Alerts** | `CARD_HISTORY` (`ClinicalHistoryPanel`) | Any (including Guest / `PATIENT`) | View personal clinical history, alerts, and open diagnostic report exports directly in the PDF viewer (`CU05–CU09`). |
+| **PDF Export Viewer** | `CARD_PDF` (`PdfExportViewerPanel`) | Any (including Guest / `PATIENT`) | Inspect generated diagnostic PDF payloads exported from clinical history records (`CU07`). |
+| **Patient Self-Service View** | `PatientAppointmentView` | `PATIENT` (or `PHYSICIAN` via `includes`) | Patient self-service booking, rescheduling, and cancellation for own personal care (`CU01–CU04`). |
+| **Physician Workspace** | `CARD_PHYSICIAN` (`PhysicianWorkspacePanel`) | `PHYSICIAN` | Prescribe examination orders (`CU10`), modify/cancel pending orders (`CU11–CU12`), review radiologist worklists & reports (`CU13–CU18`). |
+| **Admissions Workspace** | `CARD_ADMISSIONS` (`AdmissionsWorkspacePanel`) | `ADMINISTRATIVE_STAFF` | Manage patient registry (`CU19`), allocate radiology calendar slots, and coordinate staff worklists (`CU20–CU23`). |
+| **Billing & Incidents** | `CARD_BILLING` (`BillingWorkspacePanel`) | `ADMINISTRATIVE_STAFF` | Compute procedure tariffs, generate insurance invoices, manage triage/waiting lists, and log delay incidents (`CU24–CU26`). |
+| **Audit Log & Adapters** | `CARD_AUDIT` (`AuditDashboardPanel`) | `SYSTEM_ADMINISTRATOR` | Inspect immutable security audit events, trigger backup/recovery operations, and check `E01–E04` adapter status (`CU30–CU32`). |
+| **SysAdmin Console** | `SystemAdminWorkspacePanel` | `SYSTEM_ADMINISTRATOR` | Administer user accounts/roles, radiology modality catalog, exam types, and maintenance windows (`CU27–CU29`). |
+
+When `refreshForCurrentSession()` executes after login, navigation buttons enable strictly according to the user's `Role` (`physicianNavButton`, `billingNavButton`, `admissionsNavButton`, `auditNavButton`), while `historyNavButton` and `pdfNavButton` stay accessible across authenticated sessions.
+
+---
+
+## 5. Documentation, Wiki & Release History
+
+### Project Wiki & Management Artifacts
+
+- **Wiki Portal:** [Home](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki) · [Requirements & Use Cases](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Requirements-and-use-cases) · [Planification](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Planification) · [Minutes of Meetings](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Minutes-of-meetings) · [Test Reports](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Test-Reports) · [Team & Roles](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Team-and-roles)
+- **Repository Governance & Logs:** [`DECISIONS.md`](DECISIONS.md) (`D-001`–`D-027`) · [`AGENTS.md`](AGENTS.md) · [`Time_Tracking_ISO2_A05.xlsx`](docs/management/Time_Tracking_ISO2_A05.xlsx) · [`AI_TOKEN_LOG.md`](docs/management/AI_TOKEN_LOG.md)
+- **Design & Analysis Models:** [`docs/diagrams/use-cases/`](docs/diagrams/use-cases) · [`docs/diagrams/analysis/`](docs/diagrams/analysis) (`CU01–CU32` BCE diagrams) · [`docs/diagrams/design/`](docs/diagrams/design) (`It1`, `It2`, `It3` architecture diagrams)
+- **Black-Box Test Design Specs:** [`docs/testing/`](docs/testing) (EP/BVA test tables for `It2` and `It3`)
+
+### Semantic Versioning Releases (`main`)
+
+| Version Tag | Phase / Iteration | Key Milestone Scope |
+| :--- | :--- | :--- |
+| [`v0.0.1`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v0.0.1) | **It0 — Inception** | Repository setup, Git Flow (`D-009`), Maven Wrapper, and actor/requirement scope (`RF01–RF32`). |
+| [`v0.1.0`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v0.1.0) | **It1 — Elaboration** | 3-module Maven architecture, Patient Registry (`CU19`), 85 baseline tests, and `>= 75%` JaCoCo gate. |
+| [`v0.2.0`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v0.2.0) | **It2 — Construction I** | Physician orders & PACS/reporting core (`CU10–CU18`), hermetic `E02/E04` mocks, and multi-module Maven Site reports. |
+| [`v0.3.0`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v0.3.0) | **It3 — Construction II** | Complete `CU01–CU32` implementation across `common-contracts`, `server`, and `client`; 833 tests passing (`96.19%` line cov). |
+| `v1.0.0` *(Target)* | **It4 — Transition** | Final housekeeping, documentation alignment, full regression verification, and final submission baseline. |
+
+---
+
+## 6. Testing Part (Delivery 2 — Cross-Testing Repositories)
+
+Per the Independent Verification Rule (`D-022`), Group `A.05` rotates three pairs across three standalone Maven repositories (`develop` for Step 1 implementation, `hotfix` for Step 2 Theory PDFs & Step 3 black-box/white-box JUnit suites with `>= 80%` JaCoCo coverage):
+
+| Problem | Repository | Step 1 (`develop` Code) | Step 2 (Theory PDF) | Step 3 (`hotfix` JUnit & JaCoCo) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Problem 1 — Parking Fee Calculator (`ET.02.02`)** | [`ISO2-2026-GrupoA05-Testing-P1`](https://github.com/hatimbenayad/ISO2-2026-GrupoA05-Testing-P1) | Pair 1 (Hatim & Felipe) | Pair 2 (Mina & Ayça) | Pair 3 (Berke & Beyza) |
+| **Problem 2 — University Scholarships (`ET.02.03`)** | [`ISO2-2026-GrupoA05-Testing-P2`](https://github.com/hatimbenayad/ISO2-2026-GrupoA05-Testing-P2) | Pair 2 (Mina & Ayça) | Pair 3 (Berke & Beyza) | Pair 1 (Hatim & Felipe) |
+| **Problem 3 — Smart Greenhouse Irrigation (`ET.02.04`)** | [`ISO2-2026-GrupoA05-Testing-P3`](https://github.com/hatimbenayad/ISO2-2026-GrupoA05-Testing-P3) | Pair 3 (Berke & Beyza) | Pair 1 (Hatim & Felipe) | Pair 2 (Mina & Ayça) |
+
+---
+
+## 7. Team (`Group 2026-ISO2-A.05`)
+
+| Member | GitHub | Primary Role & Focus |
+| :--- | :--- | :--- |
+| **Hatim Ben Ayad** | [`@hatimbenayad`](https://github.com/hatimbenayad) | Project Coordinator, QA Lead, Admissions (`CU19–CU23`), Wiki & Releases |
+| **Felipe Dionisio** | [`@Felipe-Dionisio`](https://github.com/Felipe-Dionisio) | Secretary, Software Architect, Server Lead, Audit & Adapters (`CU30–CU32`) |
+| **Mina Özdoğan** | [`@minaOZ`](https://github.com/minaOZ) | Maven Expert, SysAdmin (`CU27–CU29`), Physician Analysis & Mock Adapters |
+| **Ayça Görgülü** | [`@aycagorgulu0`](https://github.com/aycagorgulu0) | Maven Expert, Billing & Tariffs (`CU24–CU26`), Diagnostic Reporting (`CU14–CU17`) |
+| **Berke Taha Özdemir** | [`@berquepica`](https://github.com/berquepica) | Git Expert, Notifications & Clinical History (`CU05–CU09`), Desktop UI & Client Design |
+| **Beyza Nur Balota** | [`@beyzabalota1`](https://github.com/beyzabalota1) | Git Expert, Constraints/RADIT Tracking, Patient Self-Service (`CU01–CU04`) & Orders (`CU10–CU12`) |
