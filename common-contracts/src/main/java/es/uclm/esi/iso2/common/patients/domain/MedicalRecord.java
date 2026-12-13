@@ -46,7 +46,7 @@ public class MedicalRecord {
     }
 
     public List<String> getAllergies() {
-        return allergies;
+        return List.copyOf(allergies);
     }
 
     public void setAllergies(List<String> allergies) {
@@ -54,7 +54,7 @@ public class MedicalRecord {
     }
 
     public List<String> getChronicalConditions() {
-        return chronicalConditions;
+        return List.copyOf(chronicalConditions);
     }
 
     public void setChronicalConditions(List<String> chronicalConditions) {

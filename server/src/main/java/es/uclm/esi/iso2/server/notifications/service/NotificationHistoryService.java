@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 
-public class NotificationHistoryService implements INotificationService {
+public final class NotificationHistoryService implements INotificationService {
     private final INotificationRepository repository;
     private final NotificationDispatcher dispatcher;
     private final IReportRepository reportRepository;

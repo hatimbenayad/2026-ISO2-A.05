@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class InMemoryNotificationRepository implements INotificationRepository {
+public final class InMemoryNotificationRepository implements INotificationRepository {
     private final List<NotificationDto> notifications = new CopyOnWriteArrayList<>();
     private final List<SatisfactionSurveyDto> surveys = new CopyOnWriteArrayList<>();
     private final List<ClinicalIncidentDto> incidents = new CopyOnWriteArrayList<>();

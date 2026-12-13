@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter
+    xmlns="https://github.com/spotbugs/filter/3.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/4.8.6/spotbugs/etc/findbugsfilter.xsd">
+
+  <!-- Swing view panels expose JTable/JButton/TableModel references intentionally for UI wiring and tests -->
+  <Match>
+    <Package name="~es\.uclm\.esi\.iso2\.client\.presentation.*"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,CT_CONSTRUCTOR_THROW"/>
+  </Match>
+
+  <!-- MVC client controllers inject service interfaces and ClientSessionContext by dependency injection -->
+  <Match>
+    <Package name="~es\.uclm\.esi\.iso2\.client\.controller.*"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,CT_CONSTRUCTOR_THROW"/>
+  </Match>
+
+  <!-- Process-wide thread-safe desktop session singleton -->
+  <Match>
+    <Class name="es.uclm.esi.iso2.client.controller.ClientSessionContext"/>
+    <Bug pattern="MS_EXPOSE_REP"/>
+  </Match>
+</FindBugsFilter>

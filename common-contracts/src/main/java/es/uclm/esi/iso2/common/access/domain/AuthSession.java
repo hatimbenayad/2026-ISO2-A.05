@@ -8,7 +8,7 @@ import java.util.List;
  * The session a user gets after logging in through the SSO (SCU01). It cannot be changed and it expires, so a
  * forgotten session does not stay open (ISO 25010, accountability).
  */
-public class AuthSession {
+public final class AuthSession {
     public static final Duration DEFAULT_DURATION = Duration.ofMinutes(30);
 
     private final String token;

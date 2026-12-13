@@ -4,7 +4,7 @@ import es.uclm.esi.iso2.common.notifications.NotificationDto;
 import java.util.List;
 import java.util.Objects;
 
-public class NotificationDispatcher {
+public final class NotificationDispatcher {
     private final List<INotificationChannel> channels;
 
     public NotificationDispatcher(List<INotificationChannel> channels) {

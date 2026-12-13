@@ -19,7 +19,7 @@ import java.util.TreeMap;
  * Security audit trail (CU32): records what happens and lets it be consulted. The trail is append-only: this class
  * only adds entries and reads them, and the repository has no operation to change or remove one.
  */
-public class AuditTrailService {
+public final class AuditTrailService {
     public static final String DATABASE_BACKUP = "DATABASE_BACKUP";
     public static final String DATABASE_BACKUP_FAILED = "DATABASE_BACKUP_FAILED";
     public static final String CONFIGURE_ADAPTER = "CONFIGURE_ADAPTER";

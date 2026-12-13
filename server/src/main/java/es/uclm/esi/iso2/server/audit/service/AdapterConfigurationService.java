@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /** Endpoint configuration of the external adapters (CU31): URL, timeout, retries and mock mode (D-012). */
-public class AdapterConfigurationService {
+public final class AdapterConfigurationService {
     private final IAdapterEndpointRepository repository;
     private final AuditTrailService auditTrail;
     private final Clock clock;
