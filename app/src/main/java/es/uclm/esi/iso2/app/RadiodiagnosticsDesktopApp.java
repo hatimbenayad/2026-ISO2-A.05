@@ -152,7 +152,8 @@ public final class RadiodiagnosticsDesktopApp {
                 notificationRepo,
                 new NotificationDispatcher(List.of(new MockEmailNotificationChannel())),
                 reportRepo,
-                new ReportPdfGenerator());
+                new ReportPdfGenerator(),
+                patientRepo);
 
         ServerAdminFacade adminFacade = buildAdminFacade(appointmentRepo, safeClock);
 
@@ -182,6 +183,10 @@ public final class RadiodiagnosticsDesktopApp {
                 bundle.auditController());
         if (frame != null) {
             frame.switchDemoRole(Role.PHYSICIAN, "dr.demo");
+            frame.getWorkspace().getManagementView().refresh();
+            var historyPanel = frame.getNavigationContainer().getClinicalHistoryPanel();
+            historyPanel.getPatientCipField().setText("CIP-DEMO-001");
+            historyPanel.loadPatientData();
         }
         return frame;
     }

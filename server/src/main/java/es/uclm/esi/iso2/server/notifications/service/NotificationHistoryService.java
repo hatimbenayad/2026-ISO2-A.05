@@ -5,32 +5,49 @@ import es.uclm.esi.iso2.common.notifications.INotificationService;
 import es.uclm.esi.iso2.common.notifications.NotificationDto;
 import es.uclm.esi.iso2.common.notifications.PreparationGuidelineDto;
 import es.uclm.esi.iso2.common.notifications.SatisfactionSurveyDto;
+import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.reports.ClinicalIncidentDto;
 import es.uclm.esi.iso2.common.reports.ReportStatus;
 import es.uclm.esi.iso2.common.reports.domain.DiagnosticReport;
 import es.uclm.esi.iso2.server.notifications.channels.NotificationDispatcher;
 import es.uclm.esi.iso2.server.notifications.pdf.ReportPdfGenerator;
 import es.uclm.esi.iso2.server.notifications.persistence.INotificationRepository;
+import es.uclm.esi.iso2.server.patients.persistence.IPatientRepository;
 import es.uclm.esi.iso2.server.reports.persistence.IReportRepository;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Set;
 
 public final class NotificationHistoryService implements INotificationService {
     private final INotificationRepository repository;
     private final NotificationDispatcher dispatcher;
     private final IReportRepository reportRepository;
     private final ReportPdfGenerator pdfGenerator;
+    private final IPatientRepository patientRepository;
 
     public NotificationHistoryService(
             INotificationRepository repository,
             NotificationDispatcher dispatcher,
             IReportRepository reportRepository,
             ReportPdfGenerator pdfGenerator) {
+        this(repository, dispatcher, reportRepository, pdfGenerator, null);
+    }
+
+    public NotificationHistoryService(
+            INotificationRepository repository,
+            NotificationDispatcher dispatcher,
+            IReportRepository reportRepository,
+            ReportPdfGenerator pdfGenerator,
+            IPatientRepository patientRepository) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
         this.dispatcher = Objects.requireNonNull(dispatcher, "dispatcher must not be null");
         this.reportRepository = Objects.requireNonNull(reportRepository, "reportRepository must not be null");
         this.pdfGenerator = Objects.requireNonNull(pdfGenerator, "pdfGenerator must not be null");
+        this.patientRepository = patientRepository;
     }
 
     @Override
@@ -48,9 +65,15 @@ public final class NotificationHistoryService implements INotificationService {
     @Override
     public List<NotificationDto> getUnreadNotifications(String patientCip) {
         validateRequired(patientCip, "Patient CIP");
-        return repository.findByRecipientCip(patientCip.trim()).stream()
-                .filter(n -> !n.isRead())
-                .toList();
+        Map<String, NotificationDto> unique = new LinkedHashMap<>();
+        for (String id : resolvePatientIdentifiers(patientCip)) {
+            for (NotificationDto notification : repository.findByRecipientCip(id)) {
+                if (!notification.isRead()) {
+                    unique.putIfAbsent(notification.notificationId(), notification);
+                }
+            }
+        }
+        return List.copyOf(unique.values());
     }
 
     public boolean markNotificationAsRead(String notificationId) {
@@ -61,10 +84,15 @@ public final class NotificationHistoryService implements INotificationService {
     @Override
     public List<ClinicalHistoryRecordDto> getPatientHistory(String patientCip) {
         validateRequired(patientCip, "Patient CIP");
-        return reportRepository.findByPatientId(patientCip.trim()).stream()
-                .filter(report -> report.getStatus() == ReportStatus.FINALIZED)
-                .map(NotificationHistoryService::toHistoryRecord)
-                .toList();
+        Map<String, ClinicalHistoryRecordDto> unique = new LinkedHashMap<>();
+        for (String id : resolvePatientIdentifiers(patientCip)) {
+            for (DiagnosticReport report : reportRepository.findByPatientId(id)) {
+                if (report.getStatus() == ReportStatus.FINALIZED) {
+                    unique.putIfAbsent(report.getReportId(), toHistoryRecord(report));
+                }
+            }
+        }
+        return List.copyOf(unique.values());
     }
 
     public byte[] exportSignedReportPdf(String reportId, String requestingPatientCip) {
@@ -74,7 +102,7 @@ public final class NotificationHistoryService implements INotificationService {
         if (report == null) {
             throw new NoSuchElementException("Report not found: " + reportId);
         }
-        if (!report.getPatientId().equals(requestingPatientCip.trim())) {
+        if (!resolvePatientIdentifiers(requestingPatientCip).contains(report.getPatientId())) {
             throw new SecurityException("Patient is not authorized to export this report");
         }
         return pdfGenerator.generatePdf(report);
@@ -146,6 +174,27 @@ public final class NotificationHistoryService implements INotificationService {
                 report.getFinalizedAt() != null ? report.getFinalizedAt() : report.getCreatedAt(),
                 summary,
                 report.getPhysicianId());
+    }
+
+    private Set<String> resolvePatientIdentifiers(String identifier) {
+        String key = identifier.trim();
+        Set<String> identifiers = new LinkedHashSet<>();
+        identifiers.add(key);
+        if (patientRepository == null) {
+            return identifiers;
+        }
+        Patient matched = patientRepository.findById(key);
+        if (matched == null) {
+            matched = patientRepository.findAll().stream()
+                    .filter(candidate -> key.equals(candidate.getHealthCardNumber()))
+                    .findFirst()
+                    .orElse(null);
+        }
+        if (matched != null) {
+            identifiers.add(matched.getId());
+            identifiers.add(matched.getHealthCardNumber());
+        }
+        return identifiers;
     }
 
     private static void validateRequired(String value, String fieldName) {

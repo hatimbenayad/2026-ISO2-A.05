@@ -18,11 +18,12 @@ This document defines the strict operational rules, architectural constraints, a
 ## 2. Technical Stack and Build Standards
 - Language: Java 21 (LTS).
 - Build System: Apache Maven 3.9+ via Maven Wrapper (./mvnw or mvnw.cmd).
-- Architecture (D-017): Multi-module layout:
+- Architecture (D-017, D-030): Multi-module layout:
   - common-contracts: Shared DTOs, domain interfaces, and exception types (zero framework dependencies).
   - server: Business services, persistence repositories, and backend controllers.
-  - client: Swing desktop user interface components.
-- Testing Framework: JUnit 5 (Jupiter), AssertJ, and JaCoCo coverage (minimum 80% line coverage gate).
+  - client: Swing desktop user interface components (isolated to common-contracts).
+  - app: Thin composition-root desktop launcher (RadiodiagnosticsDesktopApp) and cross-module E2E tests.
+- Testing Framework: JUnit 6 (Jupiter 6.1.3), ArchUnit (1.5.1), and JaCoCo coverage (minimum 80% line / 75% branch gate per module).
 - Precision and Time Arithmetic: Currency and pricing arithmetic must strictly use java.math.BigDecimal with String constructors and RoundingMode.HALF_UP. Date and time operations must strictly use java.time types (LocalDateTime, Duration).
 
 ---
