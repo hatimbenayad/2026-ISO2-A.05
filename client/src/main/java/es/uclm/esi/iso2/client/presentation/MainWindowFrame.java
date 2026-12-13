@@ -1,13 +1,18 @@
 package es.uclm.esi.iso2.client.presentation;
 
 import es.uclm.esi.iso2.client.controller.ClientAdmissionsController;
+import es.uclm.esi.iso2.client.controller.ClientAuditController;
 import es.uclm.esi.iso2.client.controller.ClientBillingController;
 import es.uclm.esi.iso2.client.controller.ClientNotificationController;
 import es.uclm.esi.iso2.client.controller.ClientOrderController;
 import es.uclm.esi.iso2.client.controller.ClientSessionContext;
+import es.uclm.esi.iso2.common.access.domain.Role;
 import es.uclm.esi.iso2.common.access.dto.AuthSessionDto;
 import java.awt.BorderLayout;
 import java.awt.GraphicsEnvironment;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
@@ -27,9 +32,19 @@ public class MainWindowFrame extends JFrame {
             ClientNotificationController notificationController,
             ClientBillingController billingController,
             ClientAdmissionsController admissionsController) {
+        this(orderController, notificationController, billingController, admissionsController,
+                new ClientAuditController(new NoOpAdminService()));
+    }
+
+    public MainWindowFrame(
+            ClientOrderController orderController,
+            ClientNotificationController notificationController,
+            ClientBillingController billingController,
+            ClientAdmissionsController admissionsController,
+            ClientAuditController auditController) {
         super("SESCAM Radiodiagnostics");
         this.navigationContainer = new MultiRoleNavigationContainer(
-                orderController, notificationController, billingController, admissionsController);
+                orderController, notificationController, billingController, admissionsController, auditController);
         buildUi();
     }
 
@@ -69,6 +84,19 @@ public class MainWindowFrame extends JFrame {
         return new MainWindowFrame(controller);
     }
 
+    public static MainWindowFrame createIfSupported(
+            ClientOrderController orderController,
+            ClientNotificationController notificationController,
+            ClientBillingController billingController,
+            ClientAdmissionsController admissionsController,
+            ClientAuditController auditController) {
+        if (GraphicsEnvironment.isHeadless()) {
+            return null;
+        }
+        return new MainWindowFrame(
+                orderController, notificationController, billingController, admissionsController, auditController);
+    }
+
     private void buildUi() {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
@@ -94,6 +122,15 @@ public class MainWindowFrame extends JFrame {
         fileMenu.add(exitItem);
 
         JMenu sessionMenu = new JMenu("Session");
+        JMenu demoRoleMenu = new JMenu("Demo Role");
+        demoRoleMenu.add(createDemoRoleItem("Switch to Patient (CU01-CU09)", Role.PATIENT, "CIP-DEMO-001"));
+        demoRoleMenu.add(createDemoRoleItem("Switch to Physician (CU10-CU18)", Role.PHYSICIAN, "dr.demo"));
+        demoRoleMenu.add(createDemoRoleItem(
+                "Switch to Admissions Staff (CU19-CU26)", Role.ADMINISTRATIVE_STAFF, "admissions.demo"));
+        demoRoleMenu.add(createDemoRoleItem(
+                "Switch to System Administrator (CU27-CU32)", Role.SYSTEM_ADMINISTRATOR, "admin.demo"));
+        sessionMenu.add(demoRoleMenu);
+        sessionMenu.addSeparator();
         sessionMenu.add(signOutItem);
 
         JMenu helpMenu = new JMenu("Help");
@@ -136,5 +173,30 @@ public class MainWindowFrame extends JFrame {
         } else {
             showStatus("User: " + session.username() + " | Roles: " + session.roles());
         }
+    }
+
+    private JMenuItem createDemoRoleItem(String label, Role role, String username) {
+        JMenuItem item = new JMenuItem(label);
+        item.addActionListener(event -> switchDemoRole(role, username));
+        return item;
+    }
+
+    /** Switches the active in-memory demo session role and refreshes visible workspaces. */
+    public void switchDemoRole(Role role, String username) {
+        if (role == null) {
+            ClientSessionContext.getInstance().clearSession();
+            updateSessionStatus();
+            return;
+        }
+        String actor = username == null || username.isBlank()
+                ? role.name().toLowerCase(Locale.ROOT)
+                : username.trim();
+        AuthSessionDto demoSession = new AuthSessionDto(
+                "demo-token-" + role.name().toLowerCase(Locale.ROOT),
+                actor,
+                List.of(role),
+                LocalDateTime.now().plusHours(4));
+        ClientSessionContext.getInstance().setSession(demoSession);
+        updateSessionStatus();
     }
 }

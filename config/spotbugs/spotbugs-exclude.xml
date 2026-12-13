@@ -21,4 +21,10 @@
     <Class name="es.uclm.esi.iso2.client.controller.ClientSessionContext"/>
     <Bug pattern="MS_EXPOSE_REP"/>
   </Match>
+
+  <!-- Desktop application assembly container holds live controller references by design -->
+  <Match>
+    <Class name="es.uclm.esi.iso2.app.RadiodiagnosticsDesktopApp$ApplicationBundle"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
 </FindBugsFilter>
