@@ -13,6 +13,7 @@
     <module>common-contracts</module>
     <module>server</module>
     <module>client</module>
+    <module>app</module>
   </modules>
 
   <properties>
@@ -27,6 +28,7 @@
     <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
     <pitest.plugin.version>1.30.2</pitest.plugin.version>
     <pitest.junit5.version>1.2.3</pitest.junit5.version>
+    <shade.plugin.version>3.6.2</shade.plugin.version>
   </properties>
 
   <url>https://github.com/hatimbenayad/2026-ISO2-A.05</url>
@@ -43,6 +45,16 @@
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>common-contracts</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>es.uclm.esi.iso2</groupId>
+        <artifactId>server</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>es.uclm.esi.iso2</groupId>
+        <artifactId>client</artifactId>
         <version>1.0.0-SNAPSHOT</version>
       </dependency>
       <dependency>
