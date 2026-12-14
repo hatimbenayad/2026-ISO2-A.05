@@ -11,7 +11,7 @@ import java.util.Set;
  * Appointment entity of the analysis (CU01–CU04). It keeps the audit timestamps of every patient action and is never
  * deleted: a cancellation only changes the status and records when and why (D-015).
  */
-public class Appointment {
+public final class Appointment {
     /** Statuses from which the patient may still ask for a new date (CU03). */
     private static final Set<AppointmentStatus> RESCHEDULABLE =
             EnumSet.of(AppointmentStatus.SCHEDULED, AppointmentStatus.CONFIRMED);

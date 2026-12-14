@@ -10,6 +10,8 @@ import es.uclm.esi.iso2.common.notifications.NotificationDto;
 import es.uclm.esi.iso2.common.notifications.NotificationType;
 import es.uclm.esi.iso2.common.notifications.PreparationGuidelineDto;
 import es.uclm.esi.iso2.common.notifications.SatisfactionSurveyDto;
+import es.uclm.esi.iso2.common.patients.domain.Gender;
+import es.uclm.esi.iso2.common.patients.domain.Patient;
 import es.uclm.esi.iso2.common.reports.ClinicalIncidentDto;
 import es.uclm.esi.iso2.common.reports.domain.DiagnosticReport;
 import es.uclm.esi.iso2.server.notifications.channels.MockEmailNotificationChannel;
@@ -17,8 +19,10 @@ import es.uclm.esi.iso2.server.notifications.channels.MockSmsNotificationChannel
 import es.uclm.esi.iso2.server.notifications.channels.NotificationDispatcher;
 import es.uclm.esi.iso2.server.notifications.pdf.ReportPdfGenerator;
 import es.uclm.esi.iso2.server.notifications.persistence.InMemoryNotificationRepository;
+import es.uclm.esi.iso2.server.patients.persistence.InMemoryPatientRepository;
 import es.uclm.esi.iso2.server.reports.persistence.IReportRepository;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -124,6 +128,35 @@ class NotificationHistoryServiceTest {
         assertThrows(NoSuchElementException.class, () -> service.getPreparationGuideline("UNKNOWN"));
         assertThrows(IllegalArgumentException.class, () -> service.registerPreparationGuideline(null));
         assertThrows(IllegalArgumentException.class, () -> service.getPreparationGuideline(null));
+    }
+
+    @Test
+    void resolvesHistoryNotificationsAndPdfAcrossPatientIdAndCip() {
+        InMemoryPatientRepository patientRepository = new InMemoryPatientRepository();
+        Patient patient = new Patient(
+                "PAT-100", "12345678Z", "CIP-100", "Ana", "Perez",
+                LocalDate.of(1990, 5, 10), Gender.FEMALE, null, null, null, LocalDateTime.now());
+        patientRepository.save(patient);
+
+        DiagnosticReport report = new DiagnosticReport(
+                "REP-100", "ORD-100", "PAT-100", "DR-100", "Normal brain", "Normal", LocalDateTime.now());
+        report.finalizeReport(LocalDateTime.now());
+        reportRepository.save(report);
+
+        NotificationHistoryService linkedService = new NotificationHistoryService(
+                repository,
+                new NotificationDispatcher(List.of(emailChannel, smsChannel)),
+                reportRepository,
+                new ReportPdfGenerator(),
+                patientRepository);
+        linkedService.sendNotification(new NotificationDto(
+                "N-100", "CIP-100", NotificationType.REPORT_PUBLISHED, "Ready", LocalDateTime.now(), false));
+
+        assertEquals(1, linkedService.getPatientHistory("CIP-100").size());
+        assertEquals(1, linkedService.getUnreadNotifications("PAT-100").size());
+        assertEquals(1, linkedService.getUnreadNotifications("CIP-100").size());
+        assertEquals(0, linkedService.getUnreadNotifications("UNKNOWN-CIP").size());
+        assertTrue(linkedService.exportSignedReportPdf("REP-100", "CIP-100").length > 0);
     }
 
     private static final class FakeReportRepository implements IReportRepository {

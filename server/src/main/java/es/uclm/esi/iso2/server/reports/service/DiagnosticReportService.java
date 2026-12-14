@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class DiagnosticReportService implements IDiagnosticReportService {
+public final class DiagnosticReportService implements IDiagnosticReportService {
     private final IReportRepository reportRepository;
     private final IOrderRepository orderRepository;
     private final Clock clock;

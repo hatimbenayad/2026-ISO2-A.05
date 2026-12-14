@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * periodic follow-ups (CU11), lists and cancels orders (CU12) and records the execution of a scheduled examination
  * (CU16). Orders are never deleted, only cancelled (D-015).
  */
-public class ExaminationOrderService implements IExaminationOrderService {
+public final class ExaminationOrderService implements IExaminationOrderService {
     /** Most urgent first; orders with the same priority keep the order of their ids. */
     private static final Comparator<ExaminationOrder> BY_PRIORITY_THEN_ID =
             Comparator.comparing(ExaminationOrder::getPriority).thenComparing(ExaminationOrder::getOrderId);

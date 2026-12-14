@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 /** Database snapshot backup trigger (CU30). Every backup, failed ones included, is kept and audited. */
-public class BackupService {
+public final class BackupService {
     private final IBackupRepository backups;
     private final ISnapshotSource source;
     private final AuditTrailService auditTrail;

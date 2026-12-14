@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * appointment rescheduling (CU21), non-destructive soft-cancellation (CU22, Decision D-015),
  * and priority-sorted staff worklist generation (CU23).
  */
-public class AdmissionsService implements IAdmissionsService {
+public final class AdmissionsService implements IAdmissionsService {
     private static final Set<AppointmentStatus> RESCHEDULABLE_STATUSES =
             EnumSet.of(AppointmentStatus.SCHEDULED, AppointmentStatus.CONFIRMED, AppointmentStatus.RESCHEDULE_REQUESTED);
     private static final Set<AppointmentStatus> CLOSED_STATUSES =

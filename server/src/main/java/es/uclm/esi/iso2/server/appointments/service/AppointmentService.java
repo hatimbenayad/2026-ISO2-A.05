@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * consulting their own agenda), while CU02–CU04 are patient-only personal actions and need the PATIENT role itself.
  * Nothing is ever deleted (D-015).</p>
  */
-public class AppointmentService implements IAppointmentService {
+public final class AppointmentService implements IAppointmentService {
     private final IAppointmentRepository appointmentRepository;
     private final IPatientRepository patientRepository;
     private final AdmissionsRescheduleQueue rescheduleQueue;

@@ -3,7 +3,7 @@ package es.uclm.esi.iso2.server.adapters.pacs;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
+import java.util.SplittableRandom;
 
 /** Supplies fixed deterministic synthetic DICOM slices for orders. */
 public class MockPacsAdapter implements IPacsAdapter {
@@ -44,7 +44,7 @@ public class MockPacsAdapter implements IPacsAdapter {
             throw new IllegalArgumentException("The order id is empty");
         }
 
-        Random random = new Random(seed ^ orderId.hashCode());
+        SplittableRandom random = new SplittableRandom(seed ^ orderId.hashCode());
         String studyUid = UID_ROOT + Integer.toUnsignedString(orderId.hashCode());
         String seriesUid = studyUid + ".1";
         String modality = MODALITIES[random.nextInt(MODALITIES.length)];

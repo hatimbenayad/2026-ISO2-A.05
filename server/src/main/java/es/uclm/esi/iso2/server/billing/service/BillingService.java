@@ -21,7 +21,7 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Billing service for tariffs, insurance authorizations, invoices, and admission incidents. */
-public class BillingService implements IBillingService {
+public final class BillingService implements IBillingService {
     private final IBillingRepository billingRepository;
     private final IOrderRepository orderRepository;
     private final Clock clock;
