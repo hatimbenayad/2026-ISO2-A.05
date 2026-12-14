@@ -6,7 +6,7 @@
 
   <groupId>es.uclm.esi.iso2</groupId>
   <artifactId>radiodiagnostics</artifactId>
-  <version>0.4.0-SNAPSHOT</version>
+  <version>1.0.0</version>
   <packaging>pom</packaging>
 
   <modules>
@@ -48,17 +48,17 @@
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>common-contracts</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>1.0.0</version>
       </dependency>
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>server</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>1.0.0</version>
       </dependency>
       <dependency>
         <groupId>es.uclm.esi.iso2</groupId>
         <artifactId>client</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <version>1.0.0</version>
       </dependency>
       <dependency>
         <groupId>org.junit.jupiter</groupId>

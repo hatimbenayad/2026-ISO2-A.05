@@ -35,17 +35,15 @@ To execute the full quality gate (unit tests, end-to-end integration tests, Arch
 Once packaged, run the shaded executable JAR directly from the repository root:
 
 ```bash
-java -jar app/target/radiodiagnostics-0.4.0-SNAPSHOT.jar
+java -jar app/target/radiodiagnostics-1.0.0.jar
 ```
-
-*(After final release tagging, replace `0.4.0-SNAPSHOT` with `1.0.0`.)*
 
 ### Headless / Smoke-Test Mode
 
 In headless environments (such as CI runners or SSH terminals without X11/Wayland) or when `--no-gui` is passed, `RadiodiagnosticsDesktopApp` initializes the full in-memory service graph and sample clinical records and exits cleanly with status `0`:
 
 ```bash
-java -Djava.awt.headless=true -jar app/target/radiodiagnostics-0.4.0-SNAPSHOT.jar --no-gui
+java -Djava.awt.headless=true -jar app/target/radiodiagnostics-1.0.0.jar --no-gui
 ```
 
 ---
