@@ -1,7 +1,7 @@
 # SESCAM Radiodiagnostics & Medical Imaging Management System (`2026-ISO2-A.05`)
 
 > **Course:** Software Engineering II (ISO2) — Escuela Superior de Informática (UCLM) · Academic Year 2026/2027  
-> **Team:** Group `2026-ISO2-A.05` · **Current Baseline:** `0.4.0-SNAPSHOT` (Release [`v0.3.0`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v0.3.0) published; `v1.0.0` Transition in progress)  
+> **Team:** Group `2026-ISO2-A.05` · **Current Baseline:** `1.0.0` (Release [`v1.0.0`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v1.0.0) — It4 Transition Final Submission)  
 > **Documentation Portal:** [Project GitHub Wiki](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki)
 
 ---
@@ -105,7 +105,7 @@ The desktop UI is hosted by `es.uclm.esi.iso2.client.presentation.MainWindowFram
 ### How the Client Session & Navigation Work
 
 1. **Session Context (`ClientSessionContext`):** Holds the active `AuthSessionDto` (username, granted `Role` set, bearer token, expiration timestamp). Use **`Session -> Demo Role`** in `MainWindowFrame` to switch roles live (`Patient`, `Physician`, `Admissions Staff`, `System Administrator`), or **`Session -> Clear session`** to sign out immediately and return to Guest mode.
-2. **Offline Prototyping vs. Executable Desktop App:** Default constructors on `MainWindowFrame` and `MultiRoleNavigationContainer` wire in-memory no-op adapters (`NoOp*Service`), whereas `RadiodiagnosticsDesktopApp` (in `app/`, see [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md)) wires live `server` services with pre-seeded SESCAM records (`java -jar app/target/radiodiagnostics-0.4.0-SNAPSHOT.jar`).
+2. **Offline Prototyping vs. Executable Desktop App:** Default constructors on `MainWindowFrame` and `MultiRoleNavigationContainer` wire in-memory no-op adapters (`NoOp*Service`), whereas `RadiodiagnosticsDesktopApp` (in `app/`, see [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md)) wires live `server` services with pre-seeded SESCAM records (`java -jar app/target/radiodiagnostics-1.0.0.jar`).
 3. **Role-Gated Workspace Cards (`MultiRoleNavigationContainer`):**
 
 | Sidebar Card / Panel | Card Key / View Class | Required `Role` | Supported Workflows |
@@ -140,7 +140,7 @@ When `refreshForCurrentSession()` executes after login, navigation buttons enabl
 | [`v0.1.0`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v0.1.0) | **It1 — Elaboration** | 3-module Maven architecture, Patient Registry (`CU19`), 85 baseline tests, and `>= 75%` JaCoCo gate. |
 | [`v0.2.0`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v0.2.0) | **It2 — Construction I** | Physician orders & PACS/reporting core (`CU10–CU18`), hermetic `E02/E04` mocks, and multi-module Maven Site reports. |
 | [`v0.3.0`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v0.3.0) | **It3 — Construction II** | Complete `CU01–CU32` implementation across `common-contracts`, `server`, and `client`; 833 tests passing (`96.19%` line cov). |
-| `v1.0.0` *(Target)* | **It4 — Transition** | Final housekeeping, documentation alignment, full regression verification, and final submission baseline. |
+| [`v1.0.0`](https://github.com/hatimbenayad/2026-ISO2-A.05/releases/tag/v1.0.0) | **It4 — Transition** | Final housekeeping, `app/` executable desktop JAR + pre-seeded SESCAM demo mode, quality plugins (`ArchUnit`, `Checkstyle`, `SpotBugs`, `PITest`), and final submission baseline. |
 
 ---
 
