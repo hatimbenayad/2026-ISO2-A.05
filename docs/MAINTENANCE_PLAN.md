@@ -8,7 +8,7 @@
 
 ## 1. Purpose & Scope
 
-This plan defines the systematic maintenance process, automated quality gates, and historical defect-resolution log for all three production submodules of the SESCAM Radiodiagnostics system (`common-contracts`, `server`, `client`) during Construction and Transition (`v0.3.0` -> `v1.0.0`).
+This plan defines the systematic maintenance process, automated quality gates, and historical defect-resolution log for all four submodules of the SESCAM Radiodiagnostics system (`common-contracts`, `server`, `client`, `app`) during Construction and Transition (`v0.3.0` -> `v1.0.0`).
 
 ---
 
@@ -28,7 +28,7 @@ Every post-baseline modification entering `develop` via Pull Request is classifi
 ## 3. Standard Change Control & Maintenance Workflow
 
 Per Course Topic **T5 (Activities of a Change)** and Decision `D-009`:
-1. **Change Request & Impact Analysis:** Open an issue in GitHub (`0` labels) identifying affected submodules (`common-contracts`, `server`, `client`), contracts, and tests.
+1. **Change Request & Impact Analysis:** Open an issue in GitHub (`0` labels) identifying affected submodules (`common-contracts`, `server`, `client`, `app`), contracts, and tests.
 2. **Root-Cause Identification:** Reproduce defects with deterministic unit/regression tests before modifying production code.
 3. **Design & Architectural Guardrails:** Preserve `D-017` strict contract decoupling and `D-015` non-destructive deactivation (`CANCELLED` / `INACTIVE`).
 4. **Implementation & Regression Verification:** Execute automated checks on a `bugfix/*` or `feature/*` branch:
@@ -63,7 +63,7 @@ Running the initial `-Pquality` baseline identified **35 SpotBugs bytecode findi
 | `common-contracts` | `EI_EXPOSE_REP` / `EI_EXPOSE_REP2` (`AuthSessionDto`, `UserDto`, `MedicalRecordDto`, `MedicalRecord`) | Added defensive `List.copyOf(...)` in compact constructors and collection getters. | **0 findings** |
 | `common-contracts` & `server` | `CT_CONSTRUCTOR_THROW` (`AuthSession` and 12 concrete domain/service classes) | Marked non-extensible concrete classes `public final class` to prevent partial-construction finalizer attacks. | **0 findings** |
 | `client` | Swing widget getter / DI / Singleton `EI_EXPOSE_REP` (`ClientSessionContext`, panels, controllers) | Documented architectural exclusions in `config/spotbugs/spotbugs-exclude.xml` (UI getters intentionally expose components for Swing assembly/testing). | **0 findings** |
-| `server` & `client` | Architecture boundary enforcement (`ArchUnit`) | Verified `ArchitectureFitnessTest` (`server`) and `ClientArchitectureTest` (`client`) pass alongside `Checkstyle` (`0` violations across all 3 modules). | **0 violations** |
+| `server` & `client` | Architecture boundary enforcement (`ArchUnit`) | Verified `ArchitectureFitnessTest` (`server`) and `ClientArchitectureTest` (`client`) pass alongside `Checkstyle` (`0` violations across all 4 modules). | **0 violations** |
 
 - **Mutation Testing Spot-Check (`common-contracts` via `-Pmutation`):** `143` generated mutants, **`120` killed (`84%` mutation coverage, `94%` test strength)** in `24 s`.
-- **Full Strict Verification (`.\mvnw.cmd -B -Pquality clean verify`):** `BUILD SUCCESS` with `0` Checkstyle violations and `0` SpotBugs defects across `common-contracts`, `server`, and `client`.
+- **Full Strict Verification (`.\mvnw.cmd -B -Pquality clean verify`):** `BUILD SUCCESS` with `0` Checkstyle violations and `0` SpotBugs defects across `common-contracts`, `server`, `client`, and `app`.
