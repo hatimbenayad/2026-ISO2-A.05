@@ -184,7 +184,7 @@ This file is also context for the AI agent: it must follow these decisions and n
 - Inception Phase (v0.0.1): October 19 – November 6, 2026.
 - Elaboration Phase (v0.1.0): November 7 – November 13, 2026 (concluding with Moodle submission of Theoretical Assignment 1 on November 13).
 - Construction Phase (v0.2.0–v0.8.0): November 14 – December 8, 2026.
-- Non-working holiday break: Santa Tecla week (November 23–27, 2026) has 0 billable hours.
+- Academic break: Santa Tecla week (October 30 – November 6, 2026) has no in-person lab session (remote asynchronous work continued per time-tracking logs).
 - Transition Phase (v1.0.0): December 9 – December 15, 2026 (concluding with Final Lab Deliverable submission on December 15).  
 **Alternatives:** Scheduling uniform weekly hours without accounting for holidays or exams.  
 **Reason:** Avoids unrealistic sprint plans and prevents delivery crunches during exam periods.  
