@@ -89,12 +89,12 @@ Open `target/staging/index.html` in a browser (do not open `target/site/index.ht
 
 Every push and pull request targeting `develop` or `main` runs `mvn -B verify` via `.github/workflows/maven.yml`, alongside the full static analysis gate `mvnw -B -Pquality clean verify` (`Checkstyle` + `SpotBugs` + `ArchUnit` + optional `-Pmutation` `PITest`):
 - **JaCoCo Quality Gate:** minimum **>= 80% Line Coverage** and **>= 75% Branch Coverage** per module (`#225`).
-- **Transition Verified Baseline (`develop`):** **842 JUnit 6 tests** passing (`0` failures, `0` errors, `0` skipped):
+- **Verified `v1.0.0` / `develop` Baseline:** **843 JUnit 6 tests** passing (`0` failures, `0` errors, `0` skipped):
   - `common-contracts`: **90 tests** · **88.74%** line (`410/462`) · **88.30%** branch (`83/94`)
-  - `server`: **614 tests** · **98.81%** line (`1,829/1,851`) · **93.81%** branch (`728/776`)
+  - `server`: **615 tests** · **98.83%** line (`1,856/1,878`) · **93.92%** branch (`742/790`)
   - `client`: **133 tests** · **94.42%** line (`1,641/1,738`) · **87.26%** branch (`363/416`)
-  - `app`: **5 tests** · **92.36%** line (`133/144`) · **83.33%** branch (`15/18`)
-  - **Combined Reactor Total:** **95.66%** line coverage (`4,013/4,195`) · **91.18%** branch coverage (`1,189/1,304`) · **0** Checkstyle violations · **0** SpotBugs bugs.
+  - `app`: **5 tests** · **92.57%** line (`137/148`) · **83.33%** branch (`15/18`)
+  - **Combined Reactor Total:** **95.69%** line coverage (`4,044/4,226`) · **91.27%** branch coverage (`1,203/1,318`) · **0** Checkstyle violations · **0** SpotBugs bugs.
 
 ---
 
@@ -112,7 +112,7 @@ The desktop UI is hosted by `es.uclm.esi.iso2.client.presentation.MainWindowFram
 | :--- | :--- | :--- | :--- |
 | **Clinical History & Alerts** | `CARD_HISTORY` (`ClinicalHistoryPanel`) | Any (including Guest / `PATIENT`) | View personal clinical history, alerts, and open diagnostic report exports directly in the PDF viewer (`CU05–CU09`). |
 | **PDF Export Viewer** | `CARD_PDF` (`PdfExportViewerPanel`) | Any (including Guest / `PATIENT`) | Inspect generated diagnostic PDF payloads exported from clinical history records (`CU07`). |
-| **Patient Self-Service View** | `PatientAppointmentView` | `PATIENT` (or `PHYSICIAN` via `includes`) | Patient self-service booking, rescheduling, and cancellation for own personal care (`CU01–CU04`). |
+| **Patient Self-Service View** | `PatientAppointmentView` | `PATIENT` (plus `PHYSICIAN` read-only own agenda `CU01` via `includes`; `CU02–CU04` strictly `PATIENT`) | Patient self-service appointment lookup (`CU01`) and `PATIENT`-only booking confirmation, rescheduling, and cancellation (`CU02–CU04`). |
 | **Physician Workspace** | `CARD_PHYSICIAN` (`PhysicianWorkspacePanel`) | `PHYSICIAN` | Prescribe examination orders (`CU10`), modify/cancel pending orders (`CU11–CU12`), review radiologist worklists & reports (`CU13–CU18`). |
 | **Admissions Workspace** | `CARD_ADMISSIONS` (`AdmissionsWorkspacePanel`) | `ADMINISTRATIVE_STAFF` | Manage patient registry (`CU19`), allocate radiology calendar slots, and coordinate staff worklists (`CU20–CU23`). |
 | **Billing & Incidents** | `CARD_BILLING` (`BillingWorkspacePanel`) | `ADMINISTRATIVE_STAFF` | Compute procedure tariffs, generate insurance invoices, manage triage/waiting lists, and log delay incidents (`CU24–CU26`). |
@@ -165,4 +165,4 @@ Per the Independent Verification Rule (`D-022`), Group `A.05` rotates three pair
 | **Mina Özdoğan** | [`@minaOZ`](https://github.com/minaOZ) | Maven Expert, SysAdmin (`CU27–CU29`), Physician Analysis & Mock Adapters |
 | **Ayça Görgülü** | [`@aycagorgulu0`](https://github.com/aycagorgulu0) | Maven Expert, Billing & Tariffs (`CU24–CU26`), Diagnostic Reporting (`CU14–CU17`) |
 | **Berke Taha Özdemir** | [`@berquepica`](https://github.com/berquepica) | Git Expert, Notifications & Clinical History (`CU05–CU09`), Desktop UI & Client Design |
-| **Beyza Nur Balota** | [`@beyzabalota1`](https://github.com/beyzabalota1) | Git Expert, Constraints/RADIT Tracking, Patient Self-Service (`CU01–CU04`) & Orders (`CU10–CU12`) |
+| **Beyza Nur Balota** | [`@beyzabalota1`](https://github.com/beyzabalota1) | Git Expert, Constraints/RADIT Tracking, Patient Self-Service (`CU01–CU04`) & Orders (`CU10–CU12`, `CU16`) |
