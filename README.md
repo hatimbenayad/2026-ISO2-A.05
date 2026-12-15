@@ -39,7 +39,7 @@ Following Architectural Decisions `D-017` and `D-030`, the codebase is structure
 │   ├── management/              # Weekly RADIT Time_Tracking_ISO2_A05.xlsx and AI_TOKEN_LOG.md telemetry ledger
 │   └── testing/                 # Black-box Equivalence Partitioning (EP) & Boundary Value Analysis (BVA) test design matrices
 ├── AGENTS.md                    # Engineering & AI governance rules (D-014)
-└── DECISIONS.md                 # Architectural & SCM Decision Log (D-001 through D-030)
+└── DECISIONS.md                 # Architectural & SCM Decision Log (D-001 through D-032)
 ```
 
 ### Submodule Breakdown
@@ -119,7 +119,7 @@ The desktop UI is hosted by `es.uclm.esi.iso2.client.presentation.MainWindowFram
 | **Audit Log & Adapters** | `CARD_AUDIT` (`AuditDashboardPanel`) | `SYSTEM_ADMINISTRATOR` | Inspect immutable security audit events, trigger backup/recovery operations, and check `E01–E04` adapter status (`CU30–CU32`). |
 | **SysAdmin Console** | `SystemAdminWorkspacePanel` | `SYSTEM_ADMINISTRATOR` | Administer user accounts/roles, radiology modality catalog, exam types, and maintenance windows (`CU27–CU29`). |
 
-When `refreshForCurrentSession()` executes after login, navigation buttons enable strictly according to the user's `Role` (`physicianNavButton`, `billingNavButton`, `admissionsNavButton`, `auditNavButton`), while `historyNavButton` and `pdfNavButton` stay accessible across authenticated sessions.
+When `refreshForCurrentSession()` executes after login, navigation buttons enable strictly according to the user's `Role` (`physicianNavButton`, `billingNavButton`, `admissionsNavButton`, `auditNavButton`), while `historyNavButton` and `pdfNavButton` stay accessible across authenticated sessions (`CARD_PHYSICIAN`, `CARD_BILLING`, `CARD_ADMISSIONS`, `CARD_HISTORY`, `CARD_PDF`, `CARD_AUDIT`). `PatientAppointmentView` and `SystemAdminWorkspacePanel` are standalone role panels instantiated and verified in their controller/Swing test suites rather than registered as sidebar cards inside `MultiRoleNavigationContainer`.
 
 ---
 
@@ -128,7 +128,7 @@ When `refreshForCurrentSession()` executes after login, navigation buttons enabl
 ### Project Wiki & Management Artifacts
 
 - **Wiki Portal:** [Home](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki) · [Requirements & Use Cases](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Requirements-and-use-cases) · [Planification](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Planification) · [Minutes of Meetings](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Minutes-of-meetings) · [Test Reports](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Test-Reports) · [Team & Roles](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Team-and-roles)
-- **Repository Governance & Plans:** [`DECISIONS.md`](DECISIONS.md) (`D-001`–`D-030`) · [`AGENTS.md`](AGENTS.md) · [`USER_MANUAL.md`](docs/USER_MANUAL.md) · [`TESTING_PLAN.md`](docs/TESTING_PLAN.md) · [`MAINTENANCE_PLAN.md`](docs/MAINTENANCE_PLAN.md) · [`Time_Tracking_ISO2_A05.xlsx`](docs/management/Time_Tracking_ISO2_A05.xlsx) · [`AI_TOKEN_LOG.md`](docs/management/AI_TOKEN_LOG.md)
+- **Repository Governance & Plans:** [`DECISIONS.md`](DECISIONS.md) (`D-001`–`D-032`) · [`AGENTS.md`](AGENTS.md) · [`USER_MANUAL.md`](docs/USER_MANUAL.md) · [`TESTING_PLAN.md`](docs/TESTING_PLAN.md) · [`MAINTENANCE_PLAN.md`](docs/MAINTENANCE_PLAN.md) · [`Time_Tracking_ISO2_A05.xlsx`](docs/management/Time_Tracking_ISO2_A05.xlsx) · [`AI_TOKEN_LOG.md`](docs/management/AI_TOKEN_LOG.md)
 - **Design & Analysis Models:** [`docs/diagrams/use-cases/`](docs/diagrams/use-cases) · [`docs/diagrams/analysis/`](docs/diagrams/analysis) (`CU01–CU32` BCE diagrams) · [`docs/diagrams/design/`](docs/diagrams/design) (`It1`, `It2`, `It3` architecture diagrams)
 - **Black-Box Test Design Specs:** [`docs/testing/`](docs/testing) (EP/BVA test tables for `It2` and `It3`)
 

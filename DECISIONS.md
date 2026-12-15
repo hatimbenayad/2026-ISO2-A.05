@@ -55,7 +55,7 @@ This file is also context for the AI agent: it must follow these decisions and n
 ### D-005 · Visual Paradigm as the official UML modeling tool
 **Date:** 23/10/2026 · **Iteration:** 0 · **Minutes:** [Meeting 2](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Minutes-of-meetings)  
 **Context:** Multiple UML diagramming tools were available (PlantUML, draw.io, Visual Paradigm, StarUML). The team needed an officially supported tool for academic evaluation.  
-**Decision:** Standardize on **Visual Paradigm** (using the academic license provided by UCLM) for all official UML diagrams (use case, class, analysis, and sequence diagrams). All project commits must include both the editable `.vpp` file and an exported `.png` image in `docs/diagrams/`.  
+**Decision:** Standardize on **Visual Paradigm** (using the academic license provided by UCLM) for all official UML diagrams (use case, class, analysis, and sequence diagrams). All project commits include editable `.vpp` sources alongside exported image formats in `docs/diagrams/` (`.png` by default, with `.svg` for high-resolution design class diagrams and `.jpg` for legacy server/physician actor exports).  
 **Alternatives:** PlantUML text files rendered via Markdown; Draw.io XML files.  
 **Reason:** Visual Paradigm is the mandatory academic tool evaluated by the course instructor and provides automated model consistency checks.  
 **Consequences:** Every team member maintains an active Visual Paradigm installation. Binary `.vpp` files are stored in `docs/diagrams/` alongside high-resolution exported PNGs.
@@ -68,7 +68,7 @@ This file is also context for the AI agent: it must follow these decisions and n
 **Decision:** Maintain two distinct sets of use case diagrams: (1) Client Use Case Diagram, modeling human actor interactions (Patient, Physician, Admin, SysAdmin) within the client UI; and (2) Server Use Case Diagram, modeling backend services (`servidor`) interacting with the client and external healthcare systems.  
 **Alternatives:** A single combined use case diagram containing all human actors, client UI flows, and external hospital backends.  
 **Reason:** A single diagram would have over 40 use cases and 8 actors, becoming illegible and violating separation of concerns between client and server tiers.  
-**Consequences:** Berke owns the server use case diagram (`ServerUseCaseDiagram.vpp`, PR #32), while client diagrams remain partitioned by actor.
+**Consequences:** Berke owns the server use case diagram (`docs/diagrams/use-cases/server/server-use-case-diagram.{vpp,jpg}`, PR #32 / PR #50), while client diagrams remain partitioned by actor.
 
 ---
 
@@ -133,9 +133,9 @@ This file is also context for the AI agent: it must follow these decisions and n
 ---
 
 ### D-012 · Simulation of external healthcare platforms (SSO, EHR, Admissions, PACS)
-**Date:** 27/10/2026 · **Iteration:** 0 · **Minutes:** [Meeting 2](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Minutes-of-meetings)  
+**Date:** 27/10/2026 · **Iteration:** 0 · **Status:** Updated by [D-017](#d-017--common-contracts-module-and-core-domain-of-the-architectural-baseline) · **Minutes:** [Meeting 2](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Minutes-of-meetings)  
 **Context:** The SESCAM specification requires integration with external hospital systems (SSO, EHR, Admissions, RIS/PACS) using HL7/FHIR and DICOM protocols. Live SESCAM production APIs are not provided.  
-**Decision:** External hospital platforms are simulated behind strict Java interfaces in `common-contracts/src/main/java/es/uclm/sescam/contracts/adapters/`. Mock adapter implementations are provided in `servidor/src/main/java/es/uclm/sescam/server/adapters/mock/` returning synthetic clinical test data.  
+**Decision:** External hospital platforms are simulated behind strict Java interfaces in `common-contracts/src/main/java/es/uclm/sescam/contracts/adapters/` *(later reconciled to `es.uclm.esi.iso2.common.*` and `es.uclm.esi.iso2.server.adapters.*` per **D-017**)*. Mock adapter implementations are provided in `servidor/src/main/java/es/uclm/sescam/server/adapters/mock/` *(reconciled to `server/`)* returning synthetic clinical test data.  
 **Alternatives:** Implementing real live network connections to external public healthcare sandboxes.  
 **Reason:** Live healthcare integrations require specialized hospital network credentials and are outside the academic scope of the course. Simulated interfaces allow reproducible automated unit testing.  
 **Consequences:** Testing does not require network connectivity; test suites run hermetically in Maven build pipelines.
@@ -198,7 +198,7 @@ This file is also context for the AI agent: it must follow these decisions and n
 **Decision:** Add a `common-contracts` module that `server` and `client` depend on, keeping the names `server` and `client`. Code is organised by component and layer under `es.uclm.esi.iso2`: `common.access` (Role, User, AuthSession and their DTOs), `common.patients` (Patient, MedicalRecord, their DTOs and the `IPatientRegistryService` contract of CU19), `common.orders` (ExaminationOrder with its Priority and OrderStatus, and its DTO) and `server.patients` (repository and service). The Physician → Patient generalization (D-007) is kept in `Role.includes`, not with class inheritance. Until the database is chosen (A08), patients are stored in memory.  
 **Alternatives:** Renaming the modules to `servidor`/`cliente-web` (it would break the merged build and the CI); putting everything in `server` (the client would not have the contract).  
 **Reason:** The client only depends on interfaces and DTOs ("the Engineer designs the Interfaces; the AI implements the Contracts"), and the existing build changes as little as possible.  
-**Consequences:** `mvn verify` builds `common-contracts` first. New components follow the same packages, and their mock adapters go in `server`. The design diagrams are made in Visual Paradigm (D-005) and stored in `docs/diagrams/design/` as the project file and its exported image: `It1-baseline-design.vpp` and `.png` (classes) and `CU19-register-patient-communication.vpp` and `.png` (communication of CU19).
+**Consequences:** `mvn verify` builds `common-contracts` first. New components follow the same packages, and their mock adapters go in `server`. The design diagrams are made in Visual Paradigm (D-005) and stored in `docs/diagrams/design/` as the project file and its exported image: `It1-baseline-design.vpp` and `.svg`/`.png` (classes), while `CU19-communication.vpp` and `.png` live in `docs/diagrams/analysis/`.
 
 
 ---
@@ -258,7 +258,7 @@ This file is also context for the AI agent: it must follow these decisions and n
 ---
 
 ### D-022 · Delivery 2 Cross-Testing Architecture and Independent Verification (P1, P2, P3)
-**Date:** 20/11/2026 · **Iteration:** 1 · **Minutes:** [Meeting 06](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Minutes-of-meetings) · **Issues:** [#88](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/88), [#89](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/89), [#90](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/90)  
+**Date:** 20/11/2026 · **Iteration:** 1 · **Minutes:** [Meeting 07](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Meeting-07) · **Issues:** [#88](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/88), [#89](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/89), [#90](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/90), [#91](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/91)  
 **Context:** The second major project delivery requires three rotating pairs to solve three distinct software problems (P1: Parking Fee Calculator, P2: Scholarship Eligibility, P3: Smart Greenhouse Irrigation) while enforcing the **Independent Verification Rule** (*"Developers responsible for writing the code should not perform the testing"*).  
 **Decision:** Scaffold three independent Maven repositories under the naming standard `ISO2-2026-GrupoA05-Testing-PX` (P1, P2, P3), linked directly from the main repository wiki under a dedicated section titled **"Testing Part"**. The workload rotates strictly per Table 1:
 - **Pair 1 (Hatim & Felipe):** Step 1 (Code on `develop`) for P1; Step 3 (JUnit on `hotfix`) for P2; Step 2 (Theory PDF) for P3.
@@ -296,7 +296,7 @@ All three repositories enforce Java 21, Maven 3.9+, JUnit 5, and a minimum **>= 
 Team members log AI-assisted engineering sessions in the project time-tracking workbook (`docs/management/Time_Tracking_ISO2_A05.xlsx`) under an "AI Telemetry" log, recording the AI tool used (GitHub Copilot, Gemini CLI), task/issue ID, estimated token volume, and corresponding human verification time (HITL).  
 **Alternatives:** Claiming inability to track tokens due to IDE limitations; inventing arbitrary token counts without a defined mathematical model.  
 **Reason:** Provides an intellectually honest, defensible engineering methodology that reconciles initial planning estimates with empirical reality.  
-**Consequences:** AI token expenditure is transparently documented alongside person-hours, validating the economic and productivity assumptions made in Planning §11.
+**Consequences:** AI token expenditure is transparently documented in [`docs/management/AI_TOKEN_LOG.md`](docs/management/AI_TOKEN_LOG.md) alongside person-hours in `docs/management/Time_Tracking_ISO2_A05.xlsx` ([#114](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/114)), validating the economic and productivity assumptions made in Planning §11.
 
 ---
 
@@ -361,7 +361,7 @@ Standard feature PRs continue to require peer review whenever possible. The coor
 ---
 
 ### D-030 · Thin Desktop Packaging & Integration-Testing Module (`app/`) Preserving `D-017` Client Decoupling
-**Date:** 13/12/2026 · **Iteration:** 4 (Transition) · **Issues:** [#223](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/223), [#224](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/224), [#226](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/226)  
+**Date:** 13/12/2026 · **Iteration:** 4 (Transition) · **Minutes:** [Meeting 12](https://github.com/hatimbenayad/2026-ISO2-A.05/wiki/Meeting-12) · **Issues:** [#223](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/223), [#224](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/224), [#226](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/226)  
 **Context:** Decision `D-017` requires the `client` Maven submodule to depend exclusively on `common-contracts` interfaces and DTOs, never directly on `server` implementations. At the same time, Transition delivery (`It4`, PDF `05`, `T4` integration testing) calls for an executable Swing JAR wired to live in-memory `server` services (`radiodiagnostics-1.0.0.jar`) and cross-module integration tests exercising real `Client*Controller` + `server` instances together.  
 **Decision:** Introduce a lightweight composition-root module (`app/`) in the root aggregator `pom.xml` (`common-contracts`, `server`, `client`, `app`) rather than adding a `server` dependency inside `client/pom.xml`. `app/` houses `RadiodiagnosticsDesktopApp` (live service wiring + seeded sample data + shaded executable JAR packaging) and cross-module `EndToEndWorkflowTest` / `ArchitectureFitnessTest` suites.  
 **Alternatives:** Adding `<artifactId>server</artifactId>` as a dependency inside `client/pom.xml` (violates `D-017` strict contract boundary); keeping `client` runnable only against `NoOp*Service` stubs.  
@@ -377,3 +377,13 @@ Standard feature PRs continue to require peer review whenever possible. The coor
 **Alternatives:** Maintaining a dual-repo tracking setup by continuing to manually mirror issue lists onto an external GitHub Pages HTML site.  
 **Reason:** Keeping project tracking in a separate external HTML repository violates Single-Source-of-Truth traceability (3Cs / `C11`): manually mirrored static pages inevitably drift out of sync with live GitHub Issues and Pull Requests, fragment audit trails across multiple repositories, and force teammates and evaluators to leave the canonical project workspace. Consolidating everything natively inside GitHub keeps issues, commits, PRs, milestones, and documentation coupled and immediately verifiable.  
 **Consequences:** Following that single trial in Meeting 05, the external HTML tracker was permanently retired; all Iteration 1–4 execution (`#35–#236`), Delivery 2 cross-testing tracking (`#88–#91`), and Meeting Minutes (`Meeting-05`, `Meeting-07`, `Meeting-09`) reference strictly native GitHub Issues, Milestones, and GitHub Wiki pages within `2026-ISO2-A.05`.
+
+---
+
+### D-032 · Alignment of `RF24–RF26` Administrative Operations with `CU24–CU26` Billing & Incident Workflows
+**Date:** 09/12/2026 *(Formalized in Transition Decision Log: 15/12/2026)* · **Iteration:** 3 (Construction II) · **Issues:** [#126](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/126), [#127](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/127), [#128](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/128), [#146](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/146), [#154](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/154), [#155](https://github.com/hatimbenayad/2026-ISO2-A.05/issues/155)  
+**Context:** In Inception (`Requirements-and-use-cases.md` §§2.3, 4), administrative requirements `RF24–RF26` described waiting lists/triage priorities (`RF24`), calendar schedule openings (`RF25`), and operational occupancy/waiting-time reports (`RF26`). During Iteration 3 contracts design (`PR #165`) and implementation (`PR #195`, `PR #198`, `PR #202`, `PR #203`), room slot management and staff worklists were consolidated inside `AdmissionsService` (`CU20–CU23`), while `CU24–CU26` was operationalized in `BillingService` and `BillingWorkspacePanel` to cover procedure tariffs, insurance authorization, billing/invoicing, and admission/delay incident reporting.  
+**Decision:** Formally document in `DECISIONS.md` and the Wiki Master RTM (`Requirements-and-use-cases.md` §6) that administrative schedule/triage allocation is satisfied across `AdmissionsService` (`CU20–CU23`) and operational billing/insurance/incident workflows are satisfied by `BillingService` (`CU24–CU26`: `TariffDto`, `InsuranceAuthorizationDto`, `InvoiceDto`, `AdmissionIncidentDto`, `BillingWorkspacePanel`).  
+**Alternatives:** Splitting `BillingService` back into duplicate scheduling stubs after `v1.0.0`; leaving the `RF24–RF26` ↔ `BillingService` mapping undocumented in `DECISIONS.md`.  
+**Reason:** Mirrors `D-029`'s transparency principle, prevents regressions to verified `It3`/`v1.0.0` services, and makes the RTM 100% honest and auditable.  
+**Consequences:** `Requirements-and-use-cases.md` §6 explicitly cross-references `D-032` alongside `RF24–RF26`.
